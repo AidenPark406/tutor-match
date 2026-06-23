@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}
+    TutorConnect | Online Tutoring
+{% endblock %}
+
+{% block content %}
+<section class="hero-section py-5">
+    <div class="container py-lg-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="badge text-bg-primary-subtle text-primary mb-3">
+                    Personalized online tutoring
+                </span>
+
+                <h1 class="display-4 fw-bold lh-sm">
+                    Find the right tutor for every student.
+                </h1>
+
+                <p class="lead text-secondary mt-4">
+                    Connect with qualified tutors, schedule lessons,
+                    and join secure online sessions from one simple
+                    platform.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="#" class="btn btn-primary btn-lg px-4">
+                        Find a Tutor
+                    </a>
+
+                    <a href="#" class="btn btn-outline-secondary btn-lg px-4">
+                        Become a Tutor
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="dashboard-preview shadow-lg">
+                    <div class="preview-header">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="p-4 p-md-5">
+                        <p class="small text-uppercase text-secondary fw-semibold">
+                            Upcoming session
+                        </p>
+
+                        <div class="card border-0 bg-body-tertiary">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between gap-3">
+                                    <div>
+                                        <h2 class="h5 mb-1">
+                                            Algebra II
+                                        </h2>
+
+                                        <p class="text-secondary mb-0">
+                                            Today at 6:00 PM
+                                        </p>
+                                    </div>
+
+                                    <span class="badge text-bg-success align-self-start">
+                                        Confirmed
+                                    </span>
+                                </div>
+
+                                <hr>
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>Sarah Kim</span>
+
+                                    <button class="btn btn-primary btn-sm">
+                                        Join Meeting
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-body-tertiary">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">How it works</h2>
+
+            <p class="text-secondary">
+                Request help, meet your tutor, and begin learning.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="step-number">1</div>
+                        <h3 class="h5 mt-3">Tell us what you need</h3>
+                        <p class="text-secondary mb-0">
+                            Select the student, subject, grade level,
+                            and preferred lesson times.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="step-number">2</div>
+                        <h3 class="h5 mt-3">Get matched</h3>
+                        <p class="text-secondary mb-0">
+                            We identify qualified tutors whose skills
+                            and availability fit the request.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="step-number">3</div>
+                        <h3 class="h5 mt-3">Meet online</h3>
+                        <p class="text-secondary mb-0">
+                            Receive the calendar invitation and join
+                            the lesson through Google Meet.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
