@@ -89,7 +89,7 @@
                     <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
                         <a
                             class="btn btn-primary"
-                            href="#"
+                            href="{{ url_for('auth.register') }}"
                         >
                             Get Started
                         </a>
@@ -98,6 +98,28 @@
             </div>
         </div>
     </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="container mt-3">
+            {% for category, message in messages %}
+                <div
+                    class="alert alert-{{ category }} alert-dismissible fade show"
+                    role="alert"
+                >
+                    {{ message }}
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"
+                    ></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
 
     <main>
         {% block content %}{% endblock %}

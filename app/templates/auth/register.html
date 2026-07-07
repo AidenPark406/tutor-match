@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Create Account | TutorConnect
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-body-tertiary min-vh-100">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-xl-5">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="text-center mb-4">
+                            <h1 class="h3 fw-bold">
+                                Create your account
+                            </h1>
+
+                            <p class="text-secondary mb-0">
+                                Join as a parent, guardian, or tutor.
+                            </p>
+                        </div>
+
+                        <form method="POST" novalidate>
+                            {{ form.hidden_tag() }}
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    {{ form.first_name.label(
+                                        class="form-label"
+                                    ) }}
+
+                                    {{ form.first_name(
+                                        class="form-control"
+                                        + (
+                                            " is-invalid"
+                                            if form.first_name.errors
+                                            else ""
+                                        ),
+                                        autocomplete="given-name"
+                                    ) }}
+
+                                    {% for error in form.first_name.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form.last_name.label(
+                                        class="form-label"
+                                    ) }}
+
+                                    {{ form.last_name(
+                                        class="form-control"
+                                        + (
+                                            " is-invalid"
+                                            if form.last_name.errors
+                                            else ""
+                                        ),
+                                        autocomplete="family-name"
+                                    ) }}
+
+                                    {% for error in form.last_name.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-12">
+                                    {{ form.email.label(
+                                        class="form-label"
+                                    ) }}
+
+                                    {{ form.email(
+                                        class="form-control"
+                                        + (
+                                            " is-invalid"
+                                            if form.email.errors
+                                            else ""
+                                        ),
+                                        autocomplete="email"
+                                    ) }}
+
+                                    {% for error in form.email.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-12">
+                                    {{ form.username.label(
+                                        class="form-label"
+                                    ) }}
+
+                                    {{ form.username(
+                                        class="form-control"
+                                        + (
+                                            " is-invalid"
+                                            if form.username.errors
+                                            else ""
+                                        ),
+                                        autocomplete="username"
+                                    ) }}
+
+                                    <div class="form-text">
+                                        Optional. You can sign in using
+                                        your email later.
+                                    </div>
+
+                                    {% for error in form.username.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-12">
+                                    {{ form.role.label(
+                                        class="form-label"
+                                    ) }}
+
+                                    {{ form.role(
+                                        class="form-select"
+                                        + (
+                                            " is-invalid"
+                                            if form.role.errors
+                                            else ""
+                                        )
+                                    ) }}
+
+                                    {% for error in form.role.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form.password.label(
+                                        class="form-label"
+                                    ) }}
+
+                                    {{ form.password(
+                                        class="form-control"
+                                        + (
+                                            " is-invalid"
+                                            if form.password.errors
+                                            else ""
+                                        ),
+                                        autocomplete="new-password"
+                                    ) }}
+
+                                    {% for error in form.password.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form.confirm_password.label(
+                                        class="form-label"
+                                    ) }}
+
+                                    {{ form.confirm_password(
+                                        class="form-control"
+                                        + (
+                                            " is-invalid"
+                                            if form.confirm_password.errors
+                                            else ""
+                                        ),
+                                        autocomplete="new-password"
+                                    ) }}
+
+                                    {% for error in form.confirm_password.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-12 mt-4">
+                                    {{ form.submit(
+                                        class="btn btn-primary w-100 py-2"
+                                    ) }}
+                                </div>
+                            </div>
+                        </form>
+
+                        <p class="text-center text-secondary small mt-4 mb-0">
+                            Already have an account?
+                            <span class="text-dark">
+                                Login will be available in the next feature.
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
