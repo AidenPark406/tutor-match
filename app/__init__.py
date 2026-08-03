@@ -23,6 +23,7 @@ def create_app(config_class=Config) -> Flask:
     register_models()
     register_login_manager()
     register_blueprints(app)
+    register_error_handlers(app)
 
     return app
 
@@ -42,11 +43,18 @@ def register_models() -> None:
 def register_blueprints(app: Flask) -> None:
     """Register application blueprints."""
 
+    from app.admin.routes import admin_bp
     from app.auth.routes import auth_bp
     from app.main.routes import main_bp
+    from app.parent.routes import parent_bp
+    from app.tutor.routes import tutor_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
+    app.register_blueprint(parent_bp)
+    app.register_blueprint(tutor_bp)
+
 
 def register_login_manager() -> None:
     """Configure Flask-Login user loading."""
@@ -59,3 +67,13 @@ def register_login_manager() -> None:
             return db.session.get(User, int(user_id))
         except (TypeError, ValueError):
             return None
+        
+
+def register_error_handlers(app: Flask) -> None:
+    """Register custom error pages."""
+
+    from flask import render_template
+
+    @app.errorhandler(403)
+    def forbidden(error):
+        return render_template("errors/403.html"), 403

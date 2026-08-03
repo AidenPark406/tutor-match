@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from app.auth.forms import LoginForm, RegistrationForm
 from app.extensions import db
 from app.models import User
-
+from flask_login import current_user, login_user, logout_user, login_required
 
 auth_bp = Blueprint(
     "auth",
@@ -14,9 +14,24 @@ auth_bp = Blueprint(
     url_prefix="/auth",
 )
 
+def get_dashboard_url_for_user(user: User) -> str:
+    """Return the correct dashboard URL for a user role."""
+
+    if user.role == "admin":
+        return url_for("admin.dashboard")
+
+    if user.role == "tutor":
+        return url_for("tutor.dashboard")
+
+    return url_for("parent.dashboard")
+
 
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
+
+    if current_user.is_authenticated:
+        return redirect(get_dashboard_url_for_user(current_user))
+
     form = RegistrationForm()
 
     if form.validate_on_submit():
@@ -68,7 +83,7 @@ def register():
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("main.home"))
+        return redirect(get_dashboard_url_for_user(user))
 
     form = LoginForm()
 
@@ -116,9 +131,22 @@ def login():
         if next_page and next_page.startswith("/"):
             return redirect(next_page)
 
-        return redirect(url_for("main.home"))
+        return redirect(get_dashboard_url_for_user(user))
 
     return render_template(
         "auth/login.html",
         form=form,
     )
+
+
+@auth_bp.get("/logout")
+@login_required
+def logout():
+    logout_user()
+
+    flash(
+        "You have been logged out successfully.",
+        "success",
+    )
+
+    return redirect(url_for("main.home"))

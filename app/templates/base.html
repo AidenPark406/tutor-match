@@ -78,21 +78,69 @@
                     </li>
 
                     <li class="nav-item ms-lg-2">
-                        <a
-                            class="btn btn-outline-primary"
-                            href="{{ url_for('auth.login') }}"
-                        >
-                            Log In
-                        </a>
-                    </li>
+{% if current_user.is_authenticated %}
+    <li class="nav-item me-lg-3 mt-2 mt-lg-0">
+        <span class="navbar-text text-secondary">
+            Hello, {{ current_user.first_name }}
+        </span>
+    </li>
 
-                    <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
-                        <a
-                            class="btn btn-primary"
-                            href="{{ url_for('auth.register') }}"
-                        >
-                            Get Started
-                        </a>
+    {% if current_user.role == "admin" %}
+        <li class="nav-item">
+            <a
+                class="nav-link"
+                href="{{ url_for('admin.dashboard') }}"
+            >
+                Dashboard
+            </a>
+        </li>
+    {% elif current_user.role == "tutor" %}
+        <li class="nav-item">
+            <a
+                class="nav-link"
+                href="{{ url_for('tutor.dashboard') }}"
+            >
+                Dashboard
+            </a>
+        </li>
+    {% else %}
+        <li class="nav-item">
+            <a
+                class="nav-link"
+                href="{{ url_for('parent.dashboard') }}"
+            >
+                Dashboard
+            </a>
+        </li>
+    {% endif %}
+
+    <li class="nav-item">
+        <a
+            class="btn btn-outline-secondary"
+            href="{{ url_for('auth.logout') }}"
+        >
+            Log Out
+        </a>
+    </li>
+{% else %}
+    <li class="nav-item ms-lg-2">
+        <a
+            class="btn btn-outline-primary"
+            href="{{ url_for('auth.login') }}"
+        >
+            Log In
+        </a>
+    </li>
+
+    <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+        <a
+            class="btn btn-primary"
+            href="{{ url_for('auth.register') }}"
+        >
+            Get Started
+        </a>
+    </li>
+{% endif %}
                     </li>
                 </ul>
             </div>

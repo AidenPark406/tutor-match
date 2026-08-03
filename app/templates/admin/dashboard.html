@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Admin Dashboard | TutorConnect
+{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <h1 class="fw-bold">
+            Admin Dashboard
+        </h1>
+
+        <p class="text-secondary">
+            Hello, {{ current_user.first_name }}. You are logged in as an admin.
+        </p>
+
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-body">
+                <h2 class="h5">
+                    Admin tools
+                </h2>
+
+                <p class="mb-0 text-secondary">
+                    Tutor approvals, tutoring requests, and scheduling tools will go here.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
