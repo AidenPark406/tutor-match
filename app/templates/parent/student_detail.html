@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Student Details | TutorConnect
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-body-tertiary min-vh-100">
+    <div class="container">
+        <div class="mb-4">
+            <a
+                href="{{ url_for('parent.students') }}"
+                class="btn btn-outline-secondary btn-sm"
+            >
+                ← Back to My Students
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+    <div>
+        <h1 class="fw-bold mb-1">
+            {{ guardian_link.student.full_name }}
+        </h1>
+
+        <p class="text-secondary mb-0">
+            Student profile
+        </p>
+    </div>
+
+    <div class="d-flex gap-2 align-items-center">
+        {% if guardian_link.student.is_active %}
+            <span class="badge text-bg-success">
+                Active
+            </span>
+        {% else %}
+            <span class="badge text-bg-secondary">
+                Inactive
+            </span>
+        {% endif %}
+
+        <a
+            href="{{ url_for('parent.edit_student', student_id=guardian_link.student.id) }}"
+            class="btn btn-outline-primary btn-sm"
+        >
+            Edit
+        </a>
+    </div>
+</div>
+
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">
+                                Grade level
+                            </dt>
+                            <dd class="col-sm-8">
+                                {% if guardian_link.student.grade_level == "other" %}
+                                    Other
+                                {% elif guardian_link.student.grade_level == "pre_k" %}
+                                    Pre-K
+                                {% elif guardian_link.student.grade_level == "k" %}
+                                    Kindergarten
+                                {% elif guardian_link.student.grade_level == "college" %}
+                                    College
+                                {% elif guardian_link.student.grade_level == "adult" %}
+                                    Adult learner
+                                {% else %}
+                                    Grade {{ guardian_link.student.grade_level }}
+                                {% endif %}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Time zone
+                            </dt>
+                            <dd class="col-sm-8">
+                                {% if guardian_link.student.timezone == "other" %}
+                                    Other — see notes
+                                {% else %}
+                                    {{ guardian_link.student.timezone }}
+                                {% endif %}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                School
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ guardian_link.student.school_name or "Not provided" }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Notes
+                            </dt>
+                            <dd class="col-sm-8">
+                                {% if guardian_link.student.notes %}
+                                    {{ guardian_link.student.notes }}
+                                {% else %}
+                                    <span class="text-secondary">
+                                        No notes added.
+                                    </span>
+                                {% endif %}
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
+                            Guardian permissions
+                        </h2>
+
+                        <p class="text-secondary small">
+                            These settings control what your account can do for this student.
+                        </p>
+
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2">
+                                {% if guardian_link.is_primary %}
+                                    ✓ Primary guardian
+                                {% else %}
+                                    — Not primary guardian
+                                {% endif %}
+                            </li>
+
+                            <li class="mb-2">
+                                {% if guardian_link.can_schedule %}
+                                    ✓ Can schedule tutoring
+                                {% else %}
+                                    — Cannot schedule tutoring
+                                {% endif %}
+                            </li>
+
+                            <li class="mb-2">
+                                {% if guardian_link.can_view_reports %}
+                                    ✓ Can view reports
+                                {% else %}
+                                    — Cannot view reports
+                                {% endif %}
+                            </li>
+
+                            <li>
+                                {% if guardian_link.can_manage_payments %}
+                                    ✓ Can manage payments
+                                {% else %}
+                                    — Cannot manage payments
+                                {% endif %}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
+                            Next steps
+                        </h2>
+
+                        <p class="text-secondary mb-3">
+                            Tutoring requests will be added in a later feature.
+                        </p>
+
+                        <a
+                            href="#"
+                            class="btn btn-primary disabled"
+                            aria-disabled="true"
+                        >
+                            Request Tutoring Soon
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

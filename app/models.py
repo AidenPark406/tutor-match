@@ -106,6 +106,13 @@ class User(UserMixin, db.Model):
         cascade="all, delete-orphan",
     )
 
+    tutor_profile = db.relationship(
+        "TutorProfile",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )
+
     def set_password(self, password: str) -> None:
         """Hash and store a plaintext password."""
 
@@ -285,4 +292,119 @@ class StudentGuardian(db.Model):
             f"<StudentGuardian "
             f"student_id={self.student_id} "
             f"guardian_user_id={self.guardian_user_id}>"
+        )
+
+
+class Subject(db.Model):
+    """Academic subject offered for tutoring."""
+
+    __tablename__ = "subjects"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+    )
+
+    name = db.Column(
+        db.String(100),
+        unique=True,
+        nullable=False,
+        index=True,
+    )
+
+    is_active = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True,
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+    )
+
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+    )
+
+    def __repr__(self) -> str:
+        return f"<Subject id={self.id} name={self.name!r}>"
+
+class TutorProfile(db.Model):
+    """Tutor-specific profile information for a user account."""
+
+    __tablename__ = "tutor_profiles"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+    )
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=False,
+        unique=True,
+    )
+
+    bio = db.Column(
+        db.Text,
+        nullable=True,
+    )
+
+    timezone = db.Column(
+        db.String(100),
+        nullable=False,
+        default="America/New_York",
+    )
+
+    approval_status = db.Column(
+        db.String(30),
+        nullable=False,
+        default="pending",
+    )
+
+    minimum_grade = db.Column(
+        db.String(30),
+        nullable=True,
+    )
+
+    maximum_grade = db.Column(
+        db.String(30),
+        nullable=True,
+    )
+
+    is_accepting_students = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True,
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+    )
+
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+    )
+
+    user = db.relationship(
+        "User",
+        back_populates="tutor_profile",
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"<TutorProfile id={self.id} "
+            f"user_id={self.user_id} "
+            f"approval_status={self.approval_status!r}>"
         )

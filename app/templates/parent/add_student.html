@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Add Student | TutorConnect
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-body-tertiary min-vh-100">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7 col-xl-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="mb-4">
+                            <h1 class="h3 fw-bold">
+                                Add a student
+                            </h1>
+
+                            <p class="text-secondary mb-0">
+                                Create a student profile so you can request tutoring.
+                                If something does not fit the options, choose
+                                “Other” and explain it in the notes section.
+                            </p>
+                        </div>
+
+                        <form method="POST" novalidate>
+                            {{ form.hidden_tag() }}
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    {{ form.first_name.label(class="form-label") }}
+
+                                    {{ form.first_name(
+                                        class="form-control"
+                                        + (" is-invalid" if form.first_name.errors else ""),
+                                        autocomplete="given-name"
+                                    ) }}
+
+                                    {% for error in form.first_name.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form.last_name.label(class="form-label") }}
+
+                                    {{ form.last_name(
+                                        class="form-control"
+                                        + (" is-invalid" if form.last_name.errors else ""),
+                                        autocomplete="family-name"
+                                    ) }}
+
+                                    {% for error in form.last_name.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form.grade_level.label(class="form-label") }}
+
+                                    {{ form.grade_level(
+                                        class="form-select"
+                                        + (" is-invalid" if form.grade_level.errors else "")
+                                    ) }}
+
+                                    <div class="form-text">
+                                        Choose “Other” if the student's level
+                                        does not fit the listed options.
+                                    </div>
+
+                                    {% for error in form.grade_level.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form.timezone.label(class="form-label") }}
+
+                                    {{ form.timezone(
+                                        class="form-select"
+                                        + (" is-invalid" if form.timezone.errors else "")
+                                    ) }}
+
+                                    <div class="form-text">
+                                        Choose “Other” if the student’s time zone
+                                        is not listed, then describe it in notes.
+                                    </div>
+
+                                    {% for error in form.timezone.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-12">
+                                    {{ form.school_name.label(class="form-label") }}
+
+                                    {{ form.school_name(
+                                        class="form-control"
+                                        + (" is-invalid" if form.school_name.errors else ""),
+                                        placeholder="Optional"
+                                    ) }}
+
+                                    {% for error in form.school_name.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-12">
+                                    {{ form.notes.label(class="form-label") }}
+
+                                    {{ form.notes(
+                                        class="form-control"
+                                        + (" is-invalid" if form.notes.errors else ""),
+                                        rows="5",
+                                        placeholder="Optional. Use this for learning goals, subjects, scheduling preferences, special circumstances, or anything marked as Other above."
+                                    ) }}
+
+                                    {% for error in form.notes.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-12 mt-4 d-flex gap-2">
+                                    {{ form.submit(class="btn btn-primary") }}
+
+                                    <a
+                                        href="{{ url_for('parent.dashboard') }}"
+                                        class="btn btn-outline-secondary"
+                                    >
+                                        Cancel
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

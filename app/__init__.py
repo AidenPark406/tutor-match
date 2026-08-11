@@ -24,6 +24,8 @@ def create_app(config_class=Config) -> Flask:
     register_login_manager()
     register_blueprints(app)
     register_error_handlers(app)
+    register_commands(app)
+
 
     return app
 
@@ -77,3 +79,10 @@ def register_error_handlers(app: Flask) -> None:
     @app.errorhandler(403)
     def forbidden(error):
         return render_template("errors/403.html"), 403
+
+def register_commands(app: Flask) -> None:
+    """Register custom CLI commands."""
+
+    from app.commands import register_commands as register_cli_commands
+
+    register_cli_commands(app)
