@@ -21,9 +21,30 @@
                     Admin tools
                 </h2>
 
-                <p class="mb-0 text-secondary">
-                    Tutor approvals, tutoring requests, and scheduling tools will go here.
-                </p>
+                <div class="d-flex gap-2 mt-4">
+                    <a
+                        href="{{ url_for('admin.tutors') }}"
+                        class="btn btn-primary"
+                    >
+                        Review Tutors
+                    </a>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <a
+                        href="{{ url_for('admin.users') }}"
+                        class="btn btn-primary"
+                    >
+                        View Users
+                    </a>
+
+                    <a
+                        href="{{ url_for('admin.tutors') }}"
+                        class="btn btn-outline-secondary"
+                    >
+                        Review Tutors
+                    </a>
+                </div>
             </div>
         </div>
     </div>

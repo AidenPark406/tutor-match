@@ -402,9 +402,68 @@ class TutorProfile(db.Model):
         back_populates="tutor_profile",
     )
 
+    subject_links = db.relationship(
+        "TutorSubject",
+        back_populates="tutor_profile",
+        cascade="all, delete-orphan",
+    )
+
     def __repr__(self) -> str:
         return (
             f"<TutorProfile id={self.id} "
             f"user_id={self.user_id} "
             f"approval_status={self.approval_status!r}>"
+        )
+
+
+class TutorSubject(db.Model):
+    """Association between a tutor profile and a subject."""
+
+    __tablename__ = "tutor_subjects"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+    )
+
+    tutor_profile_id = db.Column(
+        db.Integer,
+        db.ForeignKey("tutor_profiles.id"),
+        nullable=False,
+    )
+
+    subject_id = db.Column(
+        db.Integer,
+        db.ForeignKey("subjects.id"),
+        nullable=False,
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+    )
+
+    tutor_profile = db.relationship(
+        "TutorProfile",
+        back_populates="subject_links",
+    )
+
+    subject = db.relationship(
+        "Subject",
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            "tutor_profile_id",
+            "subject_id",
+            name="uq_tutor_profile_subject",
+        ),
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"<TutorSubject "
+            f"tutor_profile_id={self.tutor_profile_id} "
+            f"subject_id={self.subject_id}>"
         )

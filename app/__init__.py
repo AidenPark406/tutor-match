@@ -5,7 +5,7 @@ import os
 from dotenv import load_dotenv
 from flask import Flask
 
-from app.extensions import db, login_manager, migrate
+from app.extensions import csrf, db, login_manager, migrate
 from config import Config
 
 
@@ -35,6 +35,7 @@ def initialize_extensions(app: Flask) -> None:
     db.init_app(app)
     migrate.init_app(app, db)
     login_manager.init_app(app)
+    csrf.init_app(app)
 
 def register_models() -> None:
     """Import models so SQLAlchemy and Alembic can detect them."""

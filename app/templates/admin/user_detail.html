@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}
+    User Details | TutorConnect
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-body-tertiary min-vh-100">
+    <div class="container">
+        <div class="mb-4">
+            <a
+                href="{{ url_for('admin.users') }}"
+                class="btn btn-outline-secondary btn-sm"
+            >
+                ← Back to Users
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+                            <div>
+                                <h1 class="fw-bold mb-1">
+                                    {{ user.full_name }}
+                                </h1>
+
+                                <p class="text-secondary mb-0">
+                                    {{ user.email }}
+                                </p>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                {% if user.role == "admin" %}
+                                    <span class="badge text-bg-dark">
+                                        Admin
+                                    </span>
+                                {% elif user.role == "tutor" %}
+                                    <span class="badge text-bg-primary">
+                                        Tutor
+                                    </span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">
+                                        Parent
+                                    </span>
+                                {% endif %}
+
+                                {% if user.is_active %}
+                                    <span class="badge text-bg-success">
+                                        Active
+                                    </span>
+                                {% else %}
+                                    <span class="badge text-bg-danger">
+                                        Inactive
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <h2 class="h5">
+                            Account Information
+                        </h2>
+
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">
+                                User ID
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ user.id }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Username
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ user.username or "Not provided" }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                First name
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ user.first_name }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Last name
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ user.last_name }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Phone
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ user.phone_number or "Not provided" }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Time zone
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ user.timezone }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Email verified
+                            </dt>
+                            <dd class="col-sm-8">
+                                {% if user.email_verified %}
+                                    Yes
+                                {% else %}
+                                    No
+                                {% endif %}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Created
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ user.created_at.strftime("%Y-%m-%d %H:%M") if user.created_at else "Unknown" }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Last login
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ user.last_login_at.strftime("%Y-%m-%d %H:%M") if user.last_login_at else "Never recorded" }}
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+
+                {% if user.role == "parent" %}
+                    <div class="card border-0 shadow-sm mt-4">
+                        <div class="card-body p-4">
+                            <h2 class="h5">
+                                Parent View
+                            </h2>
+
+                            <p class="text-secondary">
+                                Students connected to this parent account.
+                            </p>
+
+                            {% if guardian_links %}
+                                <div class="row g-3">
+                                    {% for link in guardian_links %}
+                                        <div class="col-md-6">
+                                            <div class="border rounded p-3 h-100">
+                                                <div class="fw-semibold">
+                                                    {{ link.student.full_name }}
+                                                </div>
+
+                                                <div class="small text-secondary">
+                                                    Grade: {{ link.student.grade_level }}
+                                                </div>
+
+                                                <div class="small text-secondary">
+                                                    Time zone: {{ link.student.timezone }}
+                                                </div>
+
+                                                {% if link.student.is_active %}
+                                                    <span class="badge text-bg-success mt-2">
+                                                        Active
+                                                    </span>
+                                                {% else %}
+                                                    <span class="badge text-bg-secondary mt-2">
+                                                        Archived
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="text-secondary mb-0">
+                                    This parent has no connected students.
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if user.role == "tutor" %}
+                    <div class="card border-0 shadow-sm mt-4">
+                        <div class="card-body p-4">
+                            <h2 class="h5">
+                                Tutor View
+                            </h2>
+
+                            {% if tutor_profile %}
+                                <dl class="row mb-0">
+                                    <dt class="col-sm-4">
+                                        Approval status
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        {{ tutor_profile.approval_status|capitalize }}
+                                    </dd>
+
+                                    <dt class="col-sm-4">
+                                        Tutor time zone
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        {{ tutor_profile.timezone }}
+                                    </dd>
+
+                                    <dt class="col-sm-4">
+                                        Grade range
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        {{ tutor_profile.minimum_grade or "Not set" }}
+                                        –
+                                        {{ tutor_profile.maximum_grade or "Not set" }}
+                                    </dd>
+
+                                    <dt class="col-sm-4">
+                                        Accepting students
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        {% if tutor_profile.is_accepting_students %}
+                                            Yes
+                                        {% else %}
+                                            No
+                                        {% endif %}
+                                    </dd>
+
+                                    <dt class="col-sm-4">
+                                        Subjects
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        {% if tutor_profile.subject_links %}
+                                            {% for link in tutor_profile.subject_links %}
+                                                <span class="badge text-bg-primary me-1 mb-1">
+                                                    {{ link.subject.name }}
+                                                </span>
+                                            {% endfor %}
+                                        {% else %}
+                                            <span class="text-secondary">
+                                                No subjects selected.
+                                            </span>
+                                        {% endif %}
+                                    </dd>
+
+                                    <dt class="col-sm-4">
+                                        Bio
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        {% if tutor_profile.bio %}
+                                            {{ tutor_profile.bio }}
+                                        {% else %}
+                                            <span class="text-secondary">
+                                                No bio provided.
+                                            </span>
+                                        {% endif %}
+                                    </dd>
+                                </dl>
+                            {% else %}
+                                <p class="text-secondary mb-0">
+                                    This tutor has not created a tutor profile yet.
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
+                            Admin Notes
+                        </h2>
+
+                        <p class="text-secondary mb-0">
+                            This is a read-only admin view for now. True
+                            “view as user” impersonation should be added later
+                            with audit logs and clear safety controls.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
+                            Quick Links
+                        </h2>
+
+                        <div class="d-grid gap-2">
+                            {% if user.role == "tutor" %}
+                                <a
+                                    href="{{ url_for('admin.tutors') }}"
+                                    class="btn btn-outline-primary"
+                                >
+                                    Tutor Approvals
+                                </a>
+                            {% endif %}
+
+                            <a
+                                href="{{ url_for('admin.users') }}"
+                                class="btn btn-outline-secondary"
+                            >
+                                All Users
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

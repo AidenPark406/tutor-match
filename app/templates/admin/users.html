@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Users | TutorConnect
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-body-tertiary min-vh-100">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <h1 class="fw-bold mb-1">
+                    Users
+                </h1>
+
+                <p class="text-secondary mb-0">
+                    View all registered users and their connected platform information.
+                </p>
+            </div>
+
+            <a
+                href="{{ url_for('admin.dashboard') }}"
+                class="btn btn-outline-secondary"
+            >
+                Back to Dashboard
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <form method="GET" class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label" for="search">
+                            Search
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="search"
+                            name="search"
+                            value="{{ search }}"
+                            placeholder="Search by name, email, or username"
+                        >
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label" for="role">
+                            Role
+                        </label>
+
+                        <select
+                            class="form-select"
+                            id="role"
+                            name="role"
+                        >
+                            <option value="all" {% if role_filter == "all" %}selected{% endif %}>
+                                All roles
+                            </option>
+                            <option value="admin" {% if role_filter == "admin" %}selected{% endif %}>
+                                Admin
+                            </option>
+                            <option value="parent" {% if role_filter == "parent" %}selected{% endif %}>
+                                Parent
+                            </option>
+                            <option value="tutor" {% if role_filter == "tutor" %}selected{% endif %}>
+                                Tutor
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 d-flex gap-2">
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                        >
+                            Filter
+                        </button>
+
+                        <a
+                            href="{{ url_for('admin.users') }}"
+                            class="btn btn-outline-secondary"
+                        >
+                            Reset
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0">
+                        User List
+                    </h2>
+
+                    <span class="text-secondary small">
+                        {{ pagination.total }} total users
+                    </span>
+                </div>
+
+                {% if users %}
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for user in users %}
+                                    <tr>
+                                        <td>
+                                            {{ user.id }}
+                                        </td>
+
+                                        <td>
+                                            <div class="fw-semibold">
+                                                {{ user.full_name }}
+                                            </div>
+
+                                            {% if user.username %}
+                                                <div class="small text-secondary">
+                                                    @{{ user.username }}
+                                                </div>
+                                            {% else %}
+                                                <div class="small text-secondary">
+                                                    No username
+                                                </div>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {{ user.email }}
+                                        </td>
+
+                                        <td>
+                                            {% if user.role == "admin" %}
+                                                <span class="badge text-bg-dark">
+                                                    Admin
+                                                </span>
+                                            {% elif user.role == "tutor" %}
+                                                <span class="badge text-bg-primary">
+                                                    Tutor
+                                                </span>
+                                            {% else %}
+                                                <span class="badge text-bg-secondary">
+                                                    Parent
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {% if user.is_active %}
+                                                <span class="badge text-bg-success">
+                                                    Active
+                                                </span>
+                                            {% else %}
+                                                <span class="badge text-bg-danger">
+                                                    Inactive
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            <span class="small text-secondary">
+                                                {{ user.created_at.strftime("%Y-%m-%d") if user.created_at else "Unknown" }}
+                                            </span>
+                                        </td>
+
+                                        <td class="text-end">
+                                            <a
+                                                href="{{ url_for('admin.user_detail', user_id=user.id) }}"
+                                                class="btn btn-outline-primary btn-sm"
+                                            >
+                                                View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% if pagination.pages > 1 %}
+                        <nav aria-label="User pages">
+                            <ul class="pagination mb-0">
+                                <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                                    <a
+                                        class="page-link"
+                                        href="{{ url_for('admin.users', page=pagination.prev_num, role=role_filter, search=search) }}"
+                                    >
+                                        Previous
+                                    </a>
+                                </li>
+
+                                {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                                    {% if page_num %}
+                                        <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                            <a
+                                                class="page-link"
+                                                href="{{ url_for('admin.users', page=page_num, role=role_filter, search=search) }}"
+                                            >
+                                                {{ page_num }}
+                                            </a>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link">
+                                                …
+                                            </span>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+
+                                <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                                    <a
+                                        class="page-link"
+                                        href="{{ url_for('admin.users', page=pagination.next_num, role=role_filter, search=search) }}"
+                                    >
+                                        Next
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <h3 class="h5">
+                            No users found
+                        </h3>
+
+                        <p class="text-secondary mb-0">
+                            Try changing your filters or search terms.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
