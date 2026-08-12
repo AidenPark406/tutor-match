@@ -5,46 +5,105 @@
 {% endblock %}
 
 {% block content %}
-<section class="py-5">
+<section class="py-5 bg-body-tertiary min-vh-100">
     <div class="container">
-        <h1 class="fw-bold">
-            Admin Dashboard
-        </h1>
+        <div class="mb-4">
+            <h1 class="fw-bold mb-1">
+                Admin Dashboard
+            </h1>
 
-        <p class="text-secondary">
-            Hello, {{ current_user.first_name }}. You are logged in as an admin.
-        </p>
+            <p class="text-secondary mb-0">
+                Hello, {{ current_user.first_name }}. Manage users, tutors, and platform activity.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-xl-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="mb-3">
+                            <h2 class="h5">
+                                Users
+                            </h2>
+
+                            <p class="text-secondary mb-0">
+                                View all registered users, filter by role, and inspect account details.
+                            </p>
+                        </div>
+
+                        <div class="mt-auto">
+                            <a
+                                href="{{ url_for('admin.users') }}"
+                                class="btn btn-primary"
+                            >
+                                View Users
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="mb-3">
+                            <h2 class="h5">
+                                Tutor Approvals
+                            </h2>
+
+                            <p class="text-secondary mb-0">
+                                Review tutor profiles, subjects, availability, and approval status.
+                            </p>
+                        </div>
+
+                        <div class="mt-auto">
+                            <a
+                                href="{{ url_for('admin.tutors') }}"
+                                class="btn btn-primary"
+                            >
+                                Review Tutors
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="mb-3">
+                            <h2 class="h5">
+                                Scheduling
+                            </h2>
+
+                            <p class="text-secondary mb-0">
+                                Tutoring requests, session scheduling, and Google Meet tools will go here later.
+                            </p>
+                        </div>
+
+                        <div class="mt-auto">
+                            <button
+                                class="btn btn-outline-secondary"
+                                disabled
+                            >
+                                Coming Soon
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <div class="card border-0 shadow-sm mt-4">
-            <div class="card-body">
+            <div class="card-body p-4">
                 <h2 class="h5">
-                    Admin tools
+                    Platform status
                 </h2>
 
-                <div class="d-flex gap-2 mt-4">
-                    <a
-                        href="{{ url_for('admin.tutors') }}"
-                        class="btn btn-primary"
-                    >
-                        Review Tutors
-                    </a>
-                </div>
-
-                <div class="d-flex gap-2 mt-4">
-                    <a
-                        href="{{ url_for('admin.users') }}"
-                        class="btn btn-primary"
-                    >
-                        View Users
-                    </a>
-
-                    <a
-                        href="{{ url_for('admin.tutors') }}"
-                        class="btn btn-outline-secondary"
-                    >
-                        Review Tutors
-                    </a>
-                </div>
+                <p class="text-secondary mb-0">
+                    Current admin tools are read-only user management and tutor approval management.
+                    Tutor matching, tutoring requests, sessions, and Google Calendar integration will be added in later features.
+                </p>
             </div>
         </div>
     </div>

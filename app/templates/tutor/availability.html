@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Weekly Availability | TutorConnect
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-body-tertiary min-vh-100">
+    <div class="container">
+        <div class="mb-4 d-flex flex-column flex-md-row justify-content-between gap-3">
+            <div>
+                <h1 class="fw-bold mb-1">
+                    Weekly Availability
+                </h1>
+
+                <p class="text-secondary mb-0">
+                    Add recurring weekly time blocks when you are usually available to tutor.
+                </p>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a
+                    href="{{ url_for('tutor.availability_exceptions') }}"
+                    class="btn btn-outline-primary"
+                >
+                    Availability Exceptions
+                </a>
+
+                <a
+                    href="{{ url_for('tutor.dashboard') }}"
+                    class="btn btn-outline-secondary"
+                >
+                    Dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h2 class="h4">
+                            Add availability
+                        </h2>
+
+                        <p class="text-secondary">
+                            These time blocks repeat every week. For one-time conflicts,
+                            use availability exceptions instead.
+                        </p>
+
+                        <form method="POST" novalidate>
+                            {{ form.hidden_tag() }}
+
+                            <div class="mb-3">
+                                {{ form.weekday.label(class="form-label") }}
+
+                                {{ form.weekday(
+                                    class="form-select"
+                                    + (" is-invalid" if form.weekday.errors else "")
+                                ) }}
+
+                                {% for error in form.weekday.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    {{ form.start_time.label(class="form-label") }}
+
+                                    {{ form.start_time(
+                                        class="form-control"
+                                        + (" is-invalid" if form.start_time.errors else "")
+                                    ) }}
+
+                                    {% for error in form.start_time.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form.end_time.label(class="form-label") }}
+
+                                    {{ form.end_time(
+                                        class="form-control"
+                                        + (" is-invalid" if form.end_time.errors else "")
+                                    ) }}
+
+                                    {% for error in form.end_time.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="form-text mt-2">
+                                Use 24-hour time if your browser displays it that way.
+                                For example, 17:00 means 5:00 PM.
+                            </div>
+
+                            <div class="mt-4">
+                                {{ form.submit(class="btn btn-primary") }}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-4">
+                    Weekly availability is your normal recurring schedule.
+                    Use exceptions for vacations, appointments, or one-time unavailable dates.
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+                        <h2 class="h4 mb-1">
+                            Weekly schedule
+                        </h2>
+
+                        <p class="text-secondary mb-0">
+                            Your availability is shown in the time zone saved on each block.
+                        </p>
+                    </div>
+                </div>
+
+                {% if availability_blocks %}
+                    {% for weekday_number, weekday_name in weekday_labels.items() %}
+                        <div class="card border-0 shadow-sm mb-3">
+                            <div class="card-body p-4">
+                                <h3 class="h5 mb-3">
+                                    {{ weekday_name }}
+                                </h3>
+
+                                {% set day_blocks = availability_blocks
+                                    | selectattr("weekday", "equalto", weekday_number)
+                                    | list
+                                %}
+
+                                {% if day_blocks %}
+                                    <div class="d-flex flex-column gap-2">
+                                        {% for block in day_blocks %}
+                                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 border rounded p-3 bg-white">
+                                                <div>
+                                                    <div class="fw-semibold">
+                                                        {{ block.start_time.strftime("%I:%M %p") }}
+                                                        –
+                                                        {{ block.end_time.strftime("%I:%M %p") }}
+                                                    </div>
+
+                                                    <div class="small text-secondary">
+                                                        Time zone: {{ block.timezone }}
+                                                    </div>
+                                                </div>
+
+                                                <form
+                                                    method="POST"
+                                                    action="{{ url_for('tutor.delete_availability', availability_id=block.id) }}"
+                                                    onsubmit="return confirm('Remove this availability block?');"
+                                                >
+                                                    <input
+                                                        type="hidden"
+                                                        name="csrf_token"
+                                                        value="{{ csrf_token() }}"
+                                                    >
+
+                                                    <button
+                                                        type="submit"
+                                                        class="btn btn-outline-danger btn-sm"
+                                                    >
+                                                        Remove
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <p class="text-secondary mb-0">
+                                        No availability for this day.
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-5 text-center">
+                            <h3 class="h5">
+                                No availability yet
+                            </h3>
+
+                            <p class="text-secondary mb-0">
+                                Add your first weekly availability block.
+                            </p>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

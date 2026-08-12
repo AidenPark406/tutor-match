@@ -3,6 +3,9 @@ from __future__ import annotations
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, SelectField, SelectMultipleField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Length, Optional
+from wtforms import DateField, TimeField
+from wtforms.validators import ValidationError
+from datetime import datetime
 
 
 GRADE_CHOICES = [
@@ -90,3 +93,110 @@ class TutorProfileForm(FlaskForm):
     )
 
     submit = SubmitField("Save Profile")
+
+
+class AvailabilityForm(FlaskForm):
+    weekday = SelectField(
+        "Day of week",
+        choices=[
+            ("0", "Monday"),
+            ("1", "Tuesday"),
+            ("2", "Wednesday"),
+            ("3", "Thursday"),
+            ("4", "Friday"),
+            ("5", "Saturday"),
+            ("6", "Sunday"),
+        ],
+        validators=[DataRequired()],
+    )
+
+    start_time = TimeField(
+        "Start time",
+        validators=[DataRequired()],
+        format="%H:%M",
+    )
+
+    end_time = TimeField(
+        "End time",
+        validators=[DataRequired()],
+        format="%H:%M",
+    )
+
+    submit = SubmitField("Add Availability")
+
+    def validate_end_time(self, field):
+        if self.start_time.data and field.data:
+            if field.data <= self.start_time.data:
+                raise ValidationError(
+                    "End time must be after start time."
+                )
+
+class AvailabilityExceptionForm(FlaskForm):
+    start_date = DateField(
+        "Start date",
+        validators=[DataRequired()],
+        format="%Y-%m-%d",
+    )
+
+    start_time = TimeField(
+        "Start time",
+        validators=[DataRequired()],
+        format="%H:%M",
+    )
+
+    end_date = DateField(
+        "End date",
+        validators=[DataRequired()],
+        format="%Y-%m-%d",
+    )
+
+    end_time = TimeField(
+        "End time",
+        validators=[DataRequired()],
+        format="%H:%M",
+    )
+
+    reason = SelectField(
+        "Reason",
+        choices=[
+            ("Unavailable", "Unavailable"),
+            ("Vacation", "Vacation"),
+            ("Doctor appointment", "Doctor appointment"),
+            ("School/work conflict", "School/work conflict"),
+            ("Family event", "Family event"),
+            ("Other", "Other"),
+        ],
+        validators=[DataRequired()],
+    )
+
+    notes = TextAreaField(
+        "Notes",
+        validators=[
+            Optional(),
+            Length(max=1000),
+        ],
+    )
+
+    submit = SubmitField("Add Exception")
+
+    def validate_end_time(self, field):
+        if (
+            self.start_date.data
+            and self.start_time.data
+            and self.end_date.data
+            and self.end_time.data
+        ):
+            start_at = datetime.combine(
+                self.start_date.data,
+                self.start_time.data,
+            )
+
+            end_at = datetime.combine(
+                self.end_date.data,
+                self.end_time.data,
+            )
+
+            if end_at <= start_at:
+                raise ValidationError(
+                    "End date and time must be after start date and time."
+                )

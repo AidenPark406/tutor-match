@@ -408,6 +408,18 @@ class TutorProfile(db.Model):
         cascade="all, delete-orphan",
     )
 
+    availability_blocks = db.relationship(
+        "TutorAvailability",
+        back_populates="tutor_profile",
+        cascade="all, delete-orphan",
+    )
+
+    availability_exceptions = db.relationship(
+        "TutorAvailabilityException",
+        back_populates="tutor_profile",
+        cascade="all, delete-orphan",
+    )
+
     def __repr__(self) -> str:
         return (
             f"<TutorProfile id={self.id} "
@@ -466,4 +478,131 @@ class TutorSubject(db.Model):
             f"<TutorSubject "
             f"tutor_profile_id={self.tutor_profile_id} "
             f"subject_id={self.subject_id}>"
+        )
+
+
+class TutorAvailability(db.Model):
+    """Recurring weekly availability block for a tutor."""
+
+    __tablename__ = "tutor_availability"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+    )
+
+    tutor_profile_id = db.Column(
+        db.Integer,
+        db.ForeignKey("tutor_profiles.id"),
+        nullable=False,
+    )
+
+    weekday = db.Column(
+        db.Integer,
+        nullable=False,
+    )
+
+    start_time = db.Column(
+        db.Time,
+        nullable=False,
+    )
+
+    end_time = db.Column(
+        db.Time,
+        nullable=False,
+    )
+
+    timezone = db.Column(
+        db.String(100),
+        nullable=False,
+        default="America/New_York",
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+    )
+
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+    )
+
+    tutor_profile = db.relationship(
+        "TutorProfile",
+        back_populates="availability_blocks",
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"<TutorAvailability "
+            f"tutor_profile_id={self.tutor_profile_id} "
+            f"weekday={self.weekday} "
+            f"{self.start_time}-{self.end_time}>"
+        )
+
+
+class TutorAvailabilityException(db.Model):
+    """One-time unavailable block for a tutor."""
+
+    __tablename__ = "tutor_availability_exceptions"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+    )
+
+    tutor_profile_id = db.Column(
+        db.Integer,
+        db.ForeignKey("tutor_profiles.id"),
+        nullable=False,
+    )
+
+    start_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+    )
+
+    end_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+    )
+
+    reason = db.Column(
+        db.String(100),
+        nullable=False,
+        default="Unavailable",
+    )
+
+    notes = db.Column(
+        db.Text,
+        nullable=True,
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+    )
+
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+    )
+
+    tutor_profile = db.relationship(
+        "TutorProfile",
+        back_populates="availability_exceptions",
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"<TutorAvailabilityException "
+            f"tutor_profile_id={self.tutor_profile_id} "
+            f"{self.start_at}-{self.end_at}>"
         )

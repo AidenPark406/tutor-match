@@ -255,6 +255,49 @@
                                             </span>
                                         {% endif %}
                                     </dd>
+
+                                    <dt class="col-sm-4">
+                                        Weekly availability
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        {% if tutor_profile.availability_blocks %}
+                                            <div class="d-flex flex-column gap-2">
+                                                {% for block in tutor_profile.availability_blocks|sort(attribute="weekday") %}
+                                                    <div class="border rounded p-2">
+                                                        <div class="fw-semibold">
+                                                            {% if block.weekday == 0 %}
+                                                                Monday
+                                                            {% elif block.weekday == 1 %}
+                                                                Tuesday
+                                                            {% elif block.weekday == 2 %}
+                                                                Wednesday
+                                                            {% elif block.weekday == 3 %}
+                                                                Thursday
+                                                            {% elif block.weekday == 4 %}
+                                                                Friday
+                                                            {% elif block.weekday == 5 %}
+                                                                Saturday
+                                                            {% elif block.weekday == 6 %}
+                                                                Sunday
+                                                            {% endif %}
+                                                        </div>
+
+                                                        <div class="small text-secondary">
+                                                            {{ block.start_time.strftime("%I:%M %p") }}
+                                                            –
+                                                            {{ block.end_time.strftime("%I:%M %p") }}
+                                                            ·
+                                                            {{ block.timezone }}
+                                                        </div>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                        {% else %}
+                                            <span class="text-secondary">
+                                                No availability added.
+                                            </span>
+                                        {% endif %}
+                                    </dd>
                                 </dl>
                             {% else %}
                                 <p class="text-secondary mb-0">

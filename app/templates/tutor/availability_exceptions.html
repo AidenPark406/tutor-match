@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Availability Exceptions | TutorConnect
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-body-tertiary min-vh-100">
+    <div class="container">
+        <div class="mb-4 d-flex flex-column flex-md-row justify-content-between gap-3">
+            <div>
+                <h1 class="fw-bold mb-1">
+                    Availability Exceptions
+                </h1>
+
+                <p class="text-secondary mb-0">
+                    Add one-time dates or time blocks when you are unavailable.
+                </p>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a
+                    href="{{ url_for('tutor.availability') }}"
+                    class="btn btn-outline-primary"
+                >
+                    Weekly Availability
+                </a>
+
+                <a
+                    href="{{ url_for('tutor.dashboard') }}"
+                    class="btn btn-outline-secondary"
+                >
+                    Dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h2 class="h4">
+                            Add exception
+                        </h2>
+
+                        <p class="text-secondary">
+                            Use this for vacations, appointments, one-time conflicts,
+                            or anything that overrides your normal weekly availability.
+                        </p>
+
+                        <form method="POST" novalidate>
+                            {{ form.hidden_tag() }}
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    {{ form.start_date.label(class="form-label") }}
+
+                                    {{ form.start_date(
+                                        class="form-control"
+                                        + (" is-invalid" if form.start_date.errors else "")
+                                    ) }}
+
+                                    {% for error in form.start_date.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form.start_time.label(class="form-label") }}
+
+                                    {{ form.start_time(
+                                        class="form-control"
+                                        + (" is-invalid" if form.start_time.errors else "")
+                                    ) }}
+
+                                    {% for error in form.start_time.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form.end_date.label(class="form-label") }}
+
+                                    {{ form.end_date(
+                                        class="form-control"
+                                        + (" is-invalid" if form.end_date.errors else "")
+                                    ) }}
+
+                                    {% for error in form.end_date.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form.end_time.label(class="form-label") }}
+
+                                    {{ form.end_time(
+                                        class="form-control"
+                                        + (" is-invalid" if form.end_time.errors else "")
+                                    ) }}
+
+                                    {% for error in form.end_time.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-12">
+                                    {{ form.reason.label(class="form-label") }}
+
+                                    {{ form.reason(
+                                        class="form-select"
+                                        + (" is-invalid" if form.reason.errors else "")
+                                    ) }}
+
+                                    {% for error in form.reason.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-12">
+                                    {{ form.notes.label(class="form-label") }}
+
+                                    {{ form.notes(
+                                        class="form-control"
+                                        + (" is-invalid" if form.notes.errors else ""),
+                                        rows="4",
+                                        placeholder="Optional details"
+                                    ) }}
+
+                                    {% for error in form.notes.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="mt-4">
+                                {{ form.submit(class="btn btn-primary") }}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h2 class="h4 mb-3">
+                            Current exceptions
+                        </h2>
+
+                        {% if exceptions %}
+                            <div class="table-responsive">
+                                <table class="table align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Reason</th>
+                                            <th>Start</th>
+                                            <th>End</th>
+                                            <th>Notes</th>
+                                            <th class="text-end">Action</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {% for exception in exceptions %}
+                                            <tr>
+                                                <td>
+                                                    <span class="badge text-bg-warning">
+                                                        {{ exception.reason }}
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    {{ exception.start_at.strftime("%Y-%m-%d %I:%M %p") }}
+                                                </td>
+
+                                                <td>
+                                                    {{ exception.end_at.strftime("%Y-%m-%d %I:%M %p") }}
+                                                </td>
+
+                                                <td>
+                                                    {% if exception.notes %}
+                                                        {{ exception.notes[:80] }}
+                                                        {% if exception.notes|length > 80 %}
+                                                            ...
+                                                        {% endif %}
+                                                    {% else %}
+                                                        <span class="text-secondary">
+                                                            No notes
+                                                        </span>
+                                                    {% endif %}
+                                                </td>
+
+                                                <td class="text-end">
+                                                    <form
+                                                        method="POST"
+                                                        action="{{ url_for('tutor.delete_availability_exception', exception_id=exception.id) }}"
+                                                        onsubmit="return confirm('Remove this availability exception?');"
+                                                    >
+                                                        <input
+                                                            type="hidden"
+                                                            name="csrf_token"
+                                                            value="{{ csrf_token() }}"
+                                                        >
+
+                                                        <button
+                                                            type="submit"
+                                                            class="btn btn-outline-danger btn-sm"
+                                                        >
+                                                            Remove
+                                                        </button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <h3 class="h5">
+                                    No exceptions yet
+                                </h3>
+
+                                <p class="text-secondary mb-0">
+                                    One-time unavailable dates will appear here.
+                                </p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-4">
+                    These exceptions are stored separately from weekly availability.
+                    Later, tutor matching should subtract these exceptions from the tutor’s available times.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -25,12 +25,26 @@
                     Availability, assigned students, and upcoming sessions will go here.
                 </p>
 
-                <div class="d-flex gap-2 mt-4">
+                <div class="d-flex flex-wrap gap-2 mt-4">
                     <a
                         href="{{ url_for('tutor.profile') }}"
                         class="btn btn-primary"
                     >
                         Edit Tutor Profile
+                    </a>
+
+                    <a
+                        href="{{ url_for('tutor.availability') }}"
+                        class="btn btn-outline-primary"
+                    >
+                        Set Availability
+                    </a>
+
+                    <a
+                        href="{{ url_for('tutor.availability_exceptions') }}"
+                        class="btn btn-outline-secondary"
+                    >
+                        Add Exceptions
                     </a>
                 </div>
             </div>

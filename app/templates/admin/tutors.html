@@ -18,12 +18,21 @@
                 </p>
             </div>
 
-            <a
-                href="{{ url_for('admin.dashboard') }}"
-                class="btn btn-outline-secondary"
-            >
-                Back to Dashboard
-            </a>
+            <div class="d-flex gap-2">
+                <a
+                    href="{{ url_for('admin.users') }}"
+                    class="btn btn-primary"
+                >
+                    View Users
+                </a>
+
+                <a
+                    href="{{ url_for('admin.dashboard') }}"
+                    class="btn btn-outline-secondary"
+                >
+                    Back to Dashboard
+                </a>
+            </div>
         </div>
 
         <div class="card border-0 shadow-sm mb-4">
@@ -42,6 +51,7 @@
                                     <th>Time Zone</th>
                                     <th>Grade Range</th>
                                     <th>Subjects</th>
+                                    <th>Availability</th>
                                     <th>Status</th>
                                     <th class="text-end">Actions</th>
                                 </tr>
@@ -82,13 +92,50 @@
                                         <td>
                                             {% if profile.subject_links %}
                                                 {% for link in profile.subject_links %}
-                                                    <span class="badge text-bg-primary mb-1">
+                                                    <span class="badge text-bg-primary me-1 mb-1">
                                                         {{ link.subject.name }}
                                                     </span>
                                                 {% endfor %}
                                             {% else %}
                                                 <span class="text-secondary">
                                                     No subjects
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {% if profile.availability_blocks %}
+                                                {% for block in profile.availability_blocks[:3] %}
+                                                    <div class="small text-secondary">
+                                                        {% if block.weekday == 0 %}
+                                                            Mon
+                                                        {% elif block.weekday == 1 %}
+                                                            Tue
+                                                        {% elif block.weekday == 2 %}
+                                                            Wed
+                                                        {% elif block.weekday == 3 %}
+                                                            Thu
+                                                        {% elif block.weekday == 4 %}
+                                                            Fri
+                                                        {% elif block.weekday == 5 %}
+                                                            Sat
+                                                        {% elif block.weekday == 6 %}
+                                                            Sun
+                                                        {% endif %}
+                                                        {{ block.start_time.strftime("%I:%M %p") }}
+                                                        –
+                                                        {{ block.end_time.strftime("%I:%M %p") }}
+                                                    </div>
+                                                {% endfor %}
+
+                                                {% if profile.availability_blocks|length > 3 %}
+                                                    <div class="small text-secondary">
+                                                        + {{ profile.availability_blocks|length - 3 }} more
+                                                    </div>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="text-secondary">
+                                                    No availability
                                                 </span>
                                             {% endif %}
                                         </td>
@@ -177,6 +224,27 @@
                                         <div class="small text-secondary">
                                             {{ profile.user.email }}
                                         </div>
+
+                                        {% if profile.subject_links %}
+                                            <div class="mt-2">
+                                                {% for link in profile.subject_links %}
+                                                    <span class="badge text-bg-primary me-1 mb-1">
+                                                        {{ link.subject.name }}
+                                                    </span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+
+                                        {% if profile.availability_blocks %}
+                                            <div class="small text-secondary mt-2">
+                                                {{ profile.availability_blocks|length }}
+                                                availability block{% if profile.availability_blocks|length != 1 %}s{% endif %}
+                                            </div>
+                                        {% else %}
+                                            <div class="small text-secondary mt-2">
+                                                No availability added.
+                                            </div>
+                                        {% endif %}
                                     </li>
                                 {% endfor %}
                             </ul>
@@ -207,6 +275,16 @@
                                         <div class="small text-secondary">
                                             {{ profile.user.email }}
                                         </div>
+
+                                        {% if profile.subject_links %}
+                                            <div class="mt-2">
+                                                {% for link in profile.subject_links %}
+                                                    <span class="badge text-bg-secondary me-1 mb-1">
+                                                        {{ link.subject.name }}
+                                                    </span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
                                     </li>
                                 {% endfor %}
                             </ul>
