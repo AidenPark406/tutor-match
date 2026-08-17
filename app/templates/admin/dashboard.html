@@ -13,12 +13,12 @@
             </h1>
 
             <p class="text-secondary mb-0">
-                Hello, {{ current_user.first_name }}. Manage users, tutors, and platform activity.
+                Hello, {{ current_user.first_name }}. Manage users, tutors, requests, and platform activity.
             </p>
         </div>
 
         <div class="row g-4">
-            <div class="col-md-6 col-xl-4">
+            <div class="col-md-6 col-xl-3">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body p-4 d-flex flex-column">
                         <div class="mb-3">
@@ -43,7 +43,7 @@
                 </div>
             </div>
 
-            <div class="col-md-6 col-xl-4">
+            <div class="col-md-6 col-xl-3">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body p-4 d-flex flex-column">
                         <div class="mb-3">
@@ -68,7 +68,32 @@
                 </div>
             </div>
 
-            <div class="col-md-6 col-xl-4">
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="mb-3">
+                            <h2 class="h5">
+                                Request Queue
+                            </h2>
+
+                            <p class="text-secondary mb-0">
+                                Review parent-submitted tutoring requests and prepare them for tutor matching.
+                            </p>
+                        </div>
+
+                        <div class="mt-auto">
+                            <a
+                                href="{{ url_for('admin.requests') }}"
+                                class="btn btn-primary"
+                            >
+                                View Requests
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body p-4 d-flex flex-column">
                         <div class="mb-3">
@@ -77,7 +102,7 @@
                             </h2>
 
                             <p class="text-secondary mb-0">
-                                Tutoring requests, session scheduling, and Google Meet tools will go here later.
+                                Tutor matching, confirmed sessions, and Google Meet tools will go here later.
                             </p>
                         </div>
 
@@ -101,8 +126,9 @@
                 </h2>
 
                 <p class="text-secondary mb-0">
-                    Current admin tools are read-only user management and tutor approval management.
-                    Tutor matching, tutoring requests, sessions, and Google Calendar integration will be added in later features.
+                    Current admin tools include user management, tutor approval management,
+                    and parent request review. Tutor matching, confirmed sessions,
+                    Google Calendar, and Google Meet integration will be added in later features.
                 </p>
             </div>
         </div>

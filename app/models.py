@@ -201,6 +201,12 @@ class Student(db.Model):
         cascade="all, delete-orphan",
     )
 
+    tutoring_requests = db.relationship(
+        "TutoringRequest",
+        back_populates="student",
+        cascade="all, delete-orphan",
+    )
+
     @property
     def full_name(self) -> str:
         return f"{self.first_name} {self.last_name}"
@@ -329,6 +335,11 @@ class Subject(db.Model):
         nullable=False,
         default=utc_now,
         onupdate=utc_now,
+    )
+
+    tutoring_requests = db.relationship(
+        "TutoringRequest",
+        back_populates="subject",
     )
 
     def __repr__(self) -> str:
@@ -605,4 +616,95 @@ class TutorAvailabilityException(db.Model):
             f"<TutorAvailabilityException "
             f"tutor_profile_id={self.tutor_profile_id} "
             f"{self.start_at}-{self.end_at}>"
+        )
+
+
+class TutoringRequest(db.Model):
+    """A parent-submitted request for tutoring."""
+
+    __tablename__ = "tutoring_requests"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+    )
+
+    student_id = db.Column(
+        db.Integer,
+        db.ForeignKey("students.id"),
+        nullable=False,
+    )
+
+    subject_id = db.Column(
+        db.Integer,
+        db.ForeignKey("subjects.id"),
+        nullable=False,
+    )
+
+    preferred_start = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+    )
+
+    preferred_end = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+    )
+
+    duration_minutes = db.Column(
+        db.Integer,
+        nullable=False,
+        default=60,
+    )
+
+    status = db.Column(
+        db.String(30),
+        nullable=False,
+        default="new",
+    )
+
+    notes = db.Column(
+        db.Text,
+        nullable=True,
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+    )
+
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+    )
+
+    student = db.relationship(
+        "Student",
+        back_populates="tutoring_requests",
+    )
+
+    subject = db.relationship(
+        "Subject",
+        back_populates="tutoring_requests",
+    )
+
+    assigned_tutor_profile_id = db.Column(
+        db.Integer,
+        db.ForeignKey("tutor_profiles.id"),
+        nullable=True,
+    )
+
+    assigned_tutor_profile = db.relationship(
+        "TutorProfile",
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"<TutoringRequest id={self.id} "
+            f"student_id={self.student_id} "
+            f"subject_id={self.subject_id} "
+            f"status={self.status!r}>"
         )

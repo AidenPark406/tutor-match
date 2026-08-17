@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}
+    New Tutoring Request | TutorConnect
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-body-tertiary min-vh-100">
+    <div class="container">
+        <div class="mb-4 d-flex flex-column flex-md-row justify-content-between gap-3">
+            <div>
+                <h1 class="fw-bold mb-1">
+                    New Tutoring Request
+                </h1>
+
+                <p class="text-secondary mb-0">
+                    Tell us what kind of tutoring support your student needs.
+                </p>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a
+                    href="{{ url_for('parent.tutoring_requests') }}"
+                    class="btn btn-outline-primary"
+                >
+                    My Requests
+                </a>
+
+                <a
+                    href="{{ url_for('parent.dashboard') }}"
+                    class="btn btn-outline-secondary"
+                >
+                    Dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        <form method="POST" novalidate>
+                            {{ form.hidden_tag() }}
+
+                            <div class="mb-3">
+                                {{ form.student_id.label(class="form-label") }}
+
+                                {{ form.student_id(
+                                    class="form-select"
+                                    + (" is-invalid" if form.student_id.errors else "")
+                                ) }}
+
+                                {% for error in form.student_id.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form.subject_id.label(class="form-label") }}
+
+                                {{ form.subject_id(
+                                    class="form-select"
+                                    + (" is-invalid" if form.subject_id.errors else "")
+                                ) }}
+
+                                {% for error in form.subject_id.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    {{ form.preferred_start_date.label(class="form-label") }}
+
+                                    {{ form.preferred_start_date(
+                                        class="form-control"
+                                        + (" is-invalid" if form.preferred_start_date.errors else "")
+                                    ) }}
+
+                                    {% for error in form.preferred_start_date.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form.preferred_start_time.label(class="form-label") }}
+
+                                    {{ form.preferred_start_time(
+                                        class="form-control"
+                                        + (" is-invalid" if form.preferred_start_time.errors else "")
+                                    ) }}
+
+                                    {% for error in form.preferred_start_time.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form.preferred_end_date.label(class="form-label") }}
+
+                                    {{ form.preferred_end_date(
+                                        class="form-control"
+                                        + (" is-invalid" if form.preferred_end_date.errors else "")
+                                    ) }}
+
+                                    {% for error in form.preferred_end_date.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form.preferred_end_time.label(class="form-label") }}
+
+                                    {{ form.preferred_end_time(
+                                        class="form-control"
+                                        + (" is-invalid" if form.preferred_end_time.errors else "")
+                                    ) }}
+
+                                    {% for error in form.preferred_end_time.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="form-text mt-2">
+                                Enter the full time window when the student is available.
+                                Admins will use this window to find a tutor and schedule a lesson.
+                            </div>
+
+                            <div class="mt-3">
+                                {{ form.duration_minutes.label(class="form-label") }}
+
+                                {{ form.duration_minutes(
+                                    class="form-select"
+                                    + (" is-invalid" if form.duration_minutes.errors else "")
+                                ) }}
+
+                                {% for error in form.duration_minutes.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mt-3">
+                                {{ form.notes.label(class="form-label") }}
+
+                                {{ form.notes(
+                                    class="form-control"
+                                    + (" is-invalid" if form.notes.errors else ""),
+                                    rows="5",
+                                    placeholder="Optional. Include goals, preferred tutor style, topics, schedule notes, or anything else admins should know."
+                                ) }}
+
+                                {% for error in form.notes.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mt-4 d-flex gap-2">
+                                {{ form.submit(class="btn btn-primary") }}
+
+                                <a
+                                    href="{{ url_for('parent.dashboard') }}"
+                                    class="btn btn-outline-secondary"
+                                >
+                                    Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-4">
+                    This creates a tutoring request, not a confirmed session.
+                    An admin will review the request and match it with an available tutor later.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

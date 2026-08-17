@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}
+    My Tutoring Requests | TutorConnect
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-body-tertiary min-vh-100">
+    <div class="container">
+        <div class="mb-4 d-flex flex-column flex-md-row justify-content-between gap-3">
+            <div>
+                <h1 class="fw-bold mb-1">
+                    My Tutoring Requests
+                </h1>
+
+                <p class="text-secondary mb-0">
+                    Track tutoring requests submitted for your students.
+                </p>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a
+                    href="{{ url_for('parent.new_tutoring_request') }}"
+                    class="btn btn-primary"
+                >
+                    New Request
+                </a>
+
+                <a
+                    href="{{ url_for('parent.dashboard') }}"
+                    class="btn btn-outline-secondary"
+                >
+                    Dashboard
+                </a>
+            </div>
+        </div>
+
+        {% if requests %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Subject</th>
+                                    <th>Preferred Window</th>
+                                    <th>Duration</th>
+                                    <th>Status</th>
+                                    <th>Submitted</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for request in requests %}
+                                    <tr>
+                                        <td>
+                                            {{ request.student.full_name }}
+                                        </td>
+
+                                        <td>
+                                            {{ request.subject.name }}
+                                        </td>
+
+                                        <td>
+                                            <div>
+                                                {{ request.preferred_start.strftime("%Y-%m-%d %I:%M %p") }}
+                                            </div>
+
+                                            <div class="small text-secondary">
+                                                to {{ request.preferred_end.strftime("%Y-%m-%d %I:%M %p") }}
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            {{ request.duration_minutes }} minutes
+                                        </td>
+
+                                        <td>
+                                            {% if request.status == "new" %}
+                                                <span class="badge text-bg-primary">
+                                                    New
+                                                </span>
+                                            {% elif request.status == "reviewing" %}
+                                                <span class="badge text-bg-warning">
+                                                    Reviewing
+                                                </span>
+                                            {% elif request.status == "matched" %}
+                                                <span class="badge text-bg-info">
+                                                    Matched
+                                                </span>
+                                            {% elif request.status == "scheduled" %}
+                                                <span class="badge text-bg-success">
+                                                    Scheduled
+                                                </span>
+                                            {% elif request.status == "cancelled" %}
+                                                <span class="badge text-bg-danger">
+                                                    Cancelled
+                                                </span>
+                                            {% elif request.status == "closed" %}
+                                                <span class="badge text-bg-secondary">
+                                                    Closed
+                                                </span>
+                                            {% else %}
+                                                <span class="badge text-bg-secondary">
+                                                    {{ request.status|capitalize }}
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {{ request.created_at.strftime("%Y-%m-%d") if request.created_at else "Unknown" }}
+                                        </td>
+
+                                        <td class="text-end">
+                                            <a
+                                                href="{{ url_for('parent.tutoring_request_detail', request_id=request.id) }}"
+                                                class="btn btn-outline-primary btn-sm"
+                                            >
+                                                View Details
+                                            </a>
+                                        </td>
+                                    </tr>
+
+                                    {% if request.notes %}
+                                        <tr>
+                                            <td colspan="7">
+                                                <span class="fw-semibold">
+                                                    Notes:
+                                                </span>
+
+                                                <span class="text-secondary">
+                                                    {{ request.notes }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5 text-center">
+                    <h2 class="h4">
+                        No tutoring requests yet
+                    </h2>
+
+                    <p class="text-secondary">
+                        Submit a request when one of your students needs tutoring support.
+                    </p>
+
+                    <a
+                        href="{{ url_for('parent.new_tutoring_request') }}"
+                        class="btn btn-primary"
+                    >
+                        New Request
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

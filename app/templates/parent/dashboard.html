@@ -15,21 +15,35 @@
             Hello, {{ current_user.first_name }}. You are logged in as a parent or guardian.
         </p>
 
-        <div class="d-flex gap-2 mt-4">
-        <a
-            href="{{ url_for('parent.add_student') }}"
-            class="btn btn-primary"
-        >
-            Add Student
-        </a>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <a
+                href="{{ url_for('parent.add_student') }}"
+                class="btn btn-primary"
+            >
+                Add Student
+            </a>
 
-        <a
-            href="{{ url_for('parent.students') }}"
-            class="btn btn-outline-secondary"
-        >
-            View Students
-        </a>
-    </div>
+            <a
+                href="{{ url_for('parent.students') }}"
+                class="btn btn-outline-secondary"
+            >
+                View Students
+            </a>
+
+            <a
+                href="{{ url_for('parent.new_tutoring_request') }}"
+                class="btn btn-outline-primary"
+            >
+                New Tutoring Request
+            </a>
+
+            <a
+                href="{{ url_for('parent.tutoring_requests') }}"
+                class="btn btn-outline-secondary"
+            >
+                My Requests
+            </a>
+        </div>
 
         <div class="card border-0 shadow-sm mt-4">
             <div class="card-body">

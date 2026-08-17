@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from flask_wtf import FlaskForm
-from wtforms import SelectField, StringField, SubmitField, TextAreaField
-from wtforms.validators import DataRequired, Length, Optional
-
+from datetime import datetime
+from wtforms import DateField, IntegerField, SelectField, StringField, SubmitField, TextAreaField, TimeField
+from wtforms.validators import DataRequired, Length, NumberRange, Optional, ValidationError
 
 class StudentForm(FlaskForm):
     first_name = StringField(
@@ -90,3 +90,87 @@ class StudentForm(FlaskForm):
     )
 
     submit = SubmitField("Add Student")
+
+
+class TutoringRequestForm(FlaskForm):
+    student_id = SelectField(
+        "Student",
+        coerce=int,
+        validators=[DataRequired()],
+    )
+
+    subject_id = SelectField(
+        "Subject",
+        coerce=int,
+        validators=[DataRequired()],
+    )
+
+    preferred_start_date = DateField(
+        "Preferred start date",
+        validators=[DataRequired()],
+        format="%Y-%m-%d",
+    )
+
+    preferred_start_time = TimeField(
+        "Preferred start time",
+        validators=[DataRequired()],
+        format="%H:%M",
+    )
+
+    preferred_end_date = DateField(
+        "Preferred end date",
+        validators=[DataRequired()],
+        format="%Y-%m-%d",
+    )
+
+    preferred_end_time = TimeField(
+        "Preferred end time",
+        validators=[DataRequired()],
+        format="%H:%M",
+    )
+
+    duration_minutes = SelectField(
+        "Lesson duration",
+        choices=[
+            (30, "30 minutes"),
+            (45, "45 minutes"),
+            (60, "60 minutes"),
+            (90, "90 minutes"),
+            (120, "120 minutes"),
+        ],
+        coerce=int,
+        default=60,
+        validators=[DataRequired()],
+    )
+
+    notes = TextAreaField(
+        "Notes",
+        validators=[
+            Optional(),
+            Length(max=2000),
+        ],
+    )
+
+    submit = SubmitField("Submit Request")
+
+    def validate_preferred_end_time(self, field):
+        if (
+            self.preferred_start_date.data
+            and self.preferred_start_time.data
+            and self.preferred_end_date.data
+            and self.preferred_end_time.data
+        ):
+            preferred_start = datetime.combine(
+                self.preferred_start_date.data,
+                self.preferred_start_time.data,
+            )
+
+            preferred_end = datetime.combine(
+                self.preferred_end_date.data,
+                self.preferred_end_time.data,
+            )
+
+            if preferred_end <= preferred_start:
+                raise ValidationError(
+                    "Preferred end date and time must be after the preferred start date and time."
+                )

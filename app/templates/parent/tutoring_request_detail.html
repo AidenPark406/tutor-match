@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Request Details | TutorConnect
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-body-tertiary min-vh-100">
+    <div class="container">
+        <div class="mb-4">
+            <a
+                href="{{ url_for('parent.tutoring_requests') }}"
+                class="btn btn-outline-secondary btn-sm"
+            >
+                ← Back to My Requests
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+                            <div>
+                                <h1 class="fw-bold mb-1">
+                                    Tutoring Request #{{ tutoring_request.id }}
+                                </h1>
+
+                                <p class="text-secondary mb-0">
+                                    Submitted for {{ tutoring_request.student.full_name }}
+                                </p>
+                            </div>
+
+                            {% if tutoring_request.status == "new" %}
+                                <span class="badge text-bg-primary">
+                                    New
+                                </span>
+                            {% elif tutoring_request.status == "reviewing" %}
+                                <span class="badge text-bg-warning">
+                                    Reviewing
+                                </span>
+                            {% elif tutoring_request.status == "matched" %}
+                                <span class="badge text-bg-info">
+                                    Matched
+                                </span>
+                            {% elif tutoring_request.status == "scheduled" %}
+                                <span class="badge text-bg-success">
+                                    Scheduled
+                                </span>
+                            {% elif tutoring_request.status == "cancelled" %}
+                                <span class="badge text-bg-danger">
+                                    Cancelled
+                                </span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">
+                                    {{ tutoring_request.status|capitalize }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <h2 class="h5">
+                            Request Information
+                        </h2>
+
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">
+                                Student
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ tutoring_request.student.full_name }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Subject
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ tutoring_request.subject.name }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Preferred start
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ tutoring_request.preferred_start.strftime("%Y-%m-%d %I:%M %p") }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Preferred end
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ tutoring_request.preferred_end.strftime("%Y-%m-%d %I:%M %p") }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Duration
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ tutoring_request.duration_minutes }} minutes
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Submitted
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ tutoring_request.created_at.strftime("%Y-%m-%d %I:%M %p") if tutoring_request.created_at else "Unknown" }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Notes
+                            </dt>
+                            <dd class="col-sm-8">
+                                {% if tutoring_request.notes %}
+                                    {{ tutoring_request.notes }}
+                                {% else %}
+                                    <span class="text-secondary">
+                                        No notes provided.
+                                    </span>
+                                {% endif %}
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
+                            What happens next?
+                        </h2>
+
+                        <p class="text-secondary mb-0">
+                            An admin will review this request, check tutor availability,
+                            and match the student with an appropriate tutor in a later step.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
+                            Current status
+                        </h2>
+
+                        <p class="text-secondary mb-0">
+                            Status changes such as reviewing, matched, and scheduled
+                            will appear here as the request moves through the process.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

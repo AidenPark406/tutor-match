@@ -1,0 +1,413 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Request Details | TutorConnect
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-body-tertiary min-vh-100">
+    <div class="container">
+        <div class="mb-4">
+            <a
+                href="{{ url_for('admin.requests') }}"
+                class="btn btn-outline-secondary btn-sm"
+            >
+                ← Back to Request Queue
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+                            <div>
+                                <h1 class="fw-bold mb-1">
+                                    Request #{{ tutoring_request.id }}
+                                </h1>
+
+                                <p class="text-secondary mb-0">
+                                    {{ tutoring_request.subject.name }} for {{ tutoring_request.student.full_name }}
+                                </p>
+                            </div>
+
+                            {% if tutoring_request.status == "new" %}
+                                <span class="badge text-bg-primary">
+                                    New
+                                </span>
+                            {% elif tutoring_request.status == "reviewing" %}
+                                <span class="badge text-bg-warning">
+                                    Reviewing
+                                </span>
+                            {% elif tutoring_request.status == "matched" %}
+                                <span class="badge text-bg-info">
+                                    Matched
+                                </span>
+                            {% elif tutoring_request.status == "scheduled" %}
+                                <span class="badge text-bg-success">
+                                    Scheduled
+                                </span>
+                            {% elif tutoring_request.status == "cancelled" %}
+                                <span class="badge text-bg-danger">
+                                    Cancelled
+                                </span>
+                            {% elif tutoring_request.status == "closed" %}
+                                <span class="badge text-bg-secondary">
+                                    Closed
+                                </span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">
+                                    {{ tutoring_request.status|capitalize }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <h2 class="h5">
+                            Request Information
+                        </h2>
+
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">
+                                Student
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ tutoring_request.student.full_name }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Grade
+                            </dt>
+                            <dd class="col-sm-8">
+                                {% if tutoring_request.student.grade_level == "other" %}
+                                    Other
+                                {% elif tutoring_request.student.grade_level == "pre_k" %}
+                                    Pre-K
+                                {% elif tutoring_request.student.grade_level == "k" %}
+                                    Kindergarten
+                                {% elif tutoring_request.student.grade_level == "college" %}
+                                    College
+                                {% elif tutoring_request.student.grade_level == "adult" %}
+                                    Adult learner
+                                {% else %}
+                                    Grade {{ tutoring_request.student.grade_level }}
+                                {% endif %}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                School
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ tutoring_request.student.school_name or "Not provided" }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Student time zone
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ tutoring_request.student.timezone }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Subject
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ tutoring_request.subject.name }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Preferred start
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ tutoring_request.preferred_start.strftime("%Y-%m-%d %I:%M %p") }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Preferred end
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ tutoring_request.preferred_end.strftime("%Y-%m-%d %I:%M %p") }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Duration
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ tutoring_request.duration_minutes }} minutes
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Submitted
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ tutoring_request.created_at.strftime("%Y-%m-%d %I:%M %p") if tutoring_request.created_at else "Unknown" }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Notes
+                            </dt>
+                            <dd class="col-sm-8">
+                                {% if tutoring_request.notes %}
+                                    {{ tutoring_request.notes }}
+                                {% else %}
+                                    <span class="text-secondary">
+                                        No notes provided.
+                                    </span>
+                                {% endif %}
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
+                            Matching Tutors
+                        </h2>
+
+                        <p class="text-secondary">
+                            Approved tutors who teach {{ tutoring_request.subject.name }} and are currently accepting students.
+                        </p>
+
+                        {% if matching_tutors %}
+                            <div class="table-responsive">
+                                <table class="table align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Tutor</th>
+                                            <th>Grade Range</th>
+                                            <th>Subjects</th>
+                                            <th>Availability</th>
+                                            <th class="text-end">Action</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {% for profile in matching_tutors %}
+                                            <tr>
+                                                <td>
+                                                    <div class="fw-semibold">
+                                                        {{ profile.user.full_name }}
+                                                    </div>
+
+                                                    <div class="small text-secondary">
+                                                        {{ profile.user.email }}
+                                                    </div>
+
+                                                    {% if profile.bio %}
+                                                        <div class="small text-secondary mt-1">
+                                                            {{ profile.bio[:100] }}
+                                                            {% if profile.bio|length > 100 %}
+                                                                ...
+                                                            {% endif %}
+                                                        </div>
+                                                    {% endif %}
+                                                </td>
+
+                                                <td>
+                                                    {{ profile.minimum_grade or "Not set" }}
+                                                    –
+                                                    {{ profile.maximum_grade or "Not set" }}
+                                                </td>
+
+                                                <td>
+                                                    {% if profile.subject_links %}
+                                                        {% for link in profile.subject_links %}
+                                                            <span class="badge text-bg-primary me-1 mb-1">
+                                                                {{ link.subject.name }}
+                                                            </span>
+                                                        {% endfor %}
+                                                    {% else %}
+                                                        <span class="text-secondary">
+                                                            No subjects
+                                                        </span>
+                                                    {% endif %}
+                                                </td>
+
+                                                <td>
+                                                    {% if profile.availability_blocks %}
+                                                        {% for block in profile.availability_blocks[:3] %}
+                                                            <div class="small text-secondary">
+                                                                {% if block.weekday == 0 %}
+                                                                    Mon
+                                                                {% elif block.weekday == 1 %}
+                                                                    Tue
+                                                                {% elif block.weekday == 2 %}
+                                                                    Wed
+                                                                {% elif block.weekday == 3 %}
+                                                                    Thu
+                                                                {% elif block.weekday == 4 %}
+                                                                    Fri
+                                                                {% elif block.weekday == 5 %}
+                                                                    Sat
+                                                                {% elif block.weekday == 6 %}
+                                                                    Sun
+                                                                {% endif %}
+
+                                                                {{ block.start_time.strftime("%I:%M %p") }}
+                                                                –
+                                                                {{ block.end_time.strftime("%I:%M %p") }}
+                                                            </div>
+                                                        {% endfor %}
+
+                                                        {% if profile.availability_blocks|length > 3 %}
+                                                            <div class="small text-secondary">
+                                                                + {{ profile.availability_blocks|length - 3 }} more
+                                                            </div>
+                                                        {% endif %}
+                                                    {% else %}
+                                                        <span class="text-secondary">
+                                                            No availability
+                                                        </span>
+                                                    {% endif %}
+                                                </td>
+
+                                                <td class="text-end">
+                                                    {% if tutoring_request.assigned_tutor_profile_id == profile.id %}
+                                                        <span class="badge text-bg-success">
+                                                            Assigned
+                                                        </span>
+                                                    {% else %}
+                                                        <form
+                                                            method="POST"
+                                                            action="{{ url_for('admin.assign_tutor_to_request', request_id=tutoring_request.id, tutor_profile_id=profile.id) }}"
+                                                            onsubmit="return confirm('Assign this tutor to the request?');"
+                                                        >
+                                                            <input
+                                                                type="hidden"
+                                                                name="csrf_token"
+                                                                value="{{ csrf_token() }}"
+                                                            >
+
+                                                            <button
+                                                                type="submit"
+                                                                class="btn btn-primary btn-sm"
+                                                            >
+                                                                Assign
+                                                            </button>
+                                                        </form>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <h3 class="h6">
+                                    No matching tutors yet
+                                </h3>
+
+                                <p class="text-secondary mb-0">
+                                    Approve tutors and make sure they have selected this subject.
+                                </p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
+                            Parent / Guardian
+                        </h2>
+
+                        {% if guardian_links %}
+                            <ul class="list-group list-group-flush">
+                                {% for link in guardian_links %}
+                                    <li class="list-group-item px-0">
+                                        <div class="fw-semibold">
+                                            {{ link.guardian.full_name }}
+                                        </div>
+
+                                        <div class="small text-secondary">
+                                            {{ link.guardian.email }}
+                                        </div>
+
+                                        <div class="small text-secondary">
+                                            Relationship: {{ link.relationship or "Not provided" }}
+                                        </div>
+
+                                        {% if link.is_primary %}
+                                            <span class="badge text-bg-primary mt-2">
+                                                Primary
+                                            </span>
+                                        {% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-secondary mb-0">
+                                No guardian link found.
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
+                            Assigned Tutor
+                        </h2>
+
+                        {% if tutoring_request.assigned_tutor_profile %}
+                            <div class="fw-semibold">
+                                {{ tutoring_request.assigned_tutor_profile.user.full_name }}
+                            </div>
+
+                            <div class="small text-secondary">
+                                {{ tutoring_request.assigned_tutor_profile.user.email }}
+                            </div>
+
+                            <span class="badge text-bg-success mt-2">
+                                Matched
+                            </span>
+                        {% else %}
+                            <p class="text-secondary mb-0">
+                                No tutor assigned yet.
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
+                            Quick Links
+                        </h2>
+
+                        <div class="d-grid gap-2">
+                            <a
+                                href="{{ url_for('admin.requests') }}"
+                                class="btn btn-outline-primary"
+                            >
+                                Request Queue
+                            </a>
+
+                            <a
+                                href="{{ url_for('admin.tutors') }}"
+                                class="btn btn-outline-secondary"
+                            >
+                                Tutor Approvals
+                            </a>
+
+                            <a
+                                href="{{ url_for('admin.users') }}"
+                                class="btn btn-outline-secondary"
+                            >
+                                Users
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-4">
+                    Assigning a tutor marks this request as matched. Confirmed session scheduling and Google Meet creation will come later.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
