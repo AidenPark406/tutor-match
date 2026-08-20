@@ -10,6 +10,7 @@ from app.models import (
     TutorAvailabilityException,
     TutorProfile,
     TutorSubject,
+    TutoringSession,
 )
 from app.tutor.forms import (
     AvailabilityExceptionForm,
@@ -364,3 +365,22 @@ def delete_availability_exception(exception_id: int):
     )
 
     return redirect(url_for("tutor.availability_exceptions"))
+
+@tutor_bp.get("/sessions")
+@role_required("tutor")
+def sessions():
+    tutor_profile = get_or_create_tutor_profile()
+
+    upcoming_sessions = (
+        TutoringSession.query
+        .filter_by(tutor_profile_id=tutor_profile.id)
+        .filter(TutoringSession.status == "scheduled")
+        .filter(TutoringSession.start_at >= datetime.now())
+        .order_by(TutoringSession.start_at)
+        .all()
+    )
+
+    return render_template(
+        "tutor/sessions.html",
+        sessions=upcoming_sessions,
+    )

@@ -13,7 +13,7 @@
             </h1>
 
             <p class="text-secondary mb-0">
-                Hello, {{ current_user.first_name }}. Manage users, tutors, requests, and platform activity.
+                Hello, {{ current_user.first_name }}. Manage users, tutors, requests, sessions, Google Calendar, and platform activity.
             </p>
         </div>
 
@@ -98,11 +98,111 @@
                     <div class="card-body p-4 d-flex flex-column">
                         <div class="mb-3">
                             <h2 class="h5">
-                                Scheduling
+                                Sessions
                             </h2>
 
                             <p class="text-secondary mb-0">
-                                Tutor matching, confirmed sessions, and Google Meet tools will go here later.
+                                View scheduled sessions, meeting links, tutors, students, and session status.
+                            </p>
+                        </div>
+
+                        <div class="mt-auto">
+                            <a
+                                href="{{ url_for('admin.sessions') }}"
+                                class="btn btn-primary"
+                            >
+                                View Sessions
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="mb-3">
+                            <h2 class="h5">
+                                Google Calendar
+                            </h2>
+
+                            <p class="text-secondary mb-0">
+                                Connect or reauthorize the Google account used for calendar events and Meet links.
+                            </p>
+                        </div>
+
+                        <div class="mt-auto">
+                            <a
+                                href="{{ url_for('admin.google_status') }}"
+                                class="btn btn-primary"
+                            >
+                                Manage Google
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="mb-3">
+                            <h2 class="h5">
+                                Scheduling Tools
+                            </h2>
+
+                            <p class="text-secondary mb-0">
+                                Automatic matching, reminders, and schedule conflict tools will go here later.
+                            </p>
+                        </div>
+
+                        <div class="mt-auto">
+                            <button
+                                class="btn btn-outline-secondary"
+                                disabled
+                            >
+                                Coming Soon
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="mb-3">
+                            <h2 class="h5">
+                                Reports
+                            </h2>
+
+                            <p class="text-secondary mb-0">
+                                Session summaries, tutor workload, and student progress reports will go here later.
+                            </p>
+                        </div>
+
+                        <div class="mt-auto">
+                            <button
+                                class="btn btn-outline-secondary"
+                                disabled
+                            >
+                                Coming Soon
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="mb-3">
+                            <h2 class="h5">
+                                Payments
+                            </h2>
+
+                            <p class="text-secondary mb-0">
+                                Billing, invoices, tutor payments, and payment status will go here later.
                             </p>
                         </div>
 
@@ -127,8 +227,8 @@
 
                 <p class="text-secondary mb-0">
                     Current admin tools include user management, tutor approval management,
-                    and parent request review. Tutor matching, confirmed sessions,
-                    Google Calendar, and Google Meet integration will be added in later features.
+                    parent request review, session management, and Google Calendar connection setup.
+                    Automatic Google Meet creation, reminders, reports, and payments will be added in later features.
                 </p>
             </div>
         </div>

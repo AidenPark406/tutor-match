@@ -161,130 +161,83 @@
                 <div class="card border-0 shadow-sm mt-4">
                     <div class="card-body p-4">
                         <h2 class="h5">
-                            Matching Tutors
+                            Sessions Created From This Request
                         </h2>
 
-                        <p class="text-secondary">
-                            Approved tutors who teach {{ tutoring_request.subject.name }} and are currently accepting students.
-                        </p>
-
-                        {% if matching_tutors %}
+                        {% if existing_sessions %}
                             <div class="table-responsive">
                                 <table class="table align-middle">
                                     <thead>
                                         <tr>
+                                            <th>Session Time</th>
                                             <th>Tutor</th>
-                                            <th>Grade Range</th>
-                                            <th>Subjects</th>
-                                            <th>Availability</th>
-                                            <th class="text-end">Action</th>
+                                            <th>Status</th>
+                                            <th>Meeting</th>
                                         </tr>
                                     </thead>
 
                                     <tbody>
-                                        {% for profile in matching_tutors %}
+                                        {% for session in existing_sessions %}
                                             <tr>
                                                 <td>
-                                                    <div class="fw-semibold">
-                                                        {{ profile.user.full_name }}
+                                                    <div>
+                                                        {{ session.start_at.strftime("%Y-%m-%d %I:%M %p") }}
                                                     </div>
 
                                                     <div class="small text-secondary">
-                                                        {{ profile.user.email }}
+                                                        to {{ session.end_at.strftime("%Y-%m-%d %I:%M %p") }}
                                                     </div>
-
-                                                    {% if profile.bio %}
-                                                        <div class="small text-secondary mt-1">
-                                                            {{ profile.bio[:100] }}
-                                                            {% if profile.bio|length > 100 %}
-                                                                ...
-                                                            {% endif %}
-                                                        </div>
-                                                    {% endif %}
                                                 </td>
 
                                                 <td>
-                                                    {{ profile.minimum_grade or "Not set" }}
-                                                    –
-                                                    {{ profile.maximum_grade or "Not set" }}
+                                                    {{ session.tutor_profile.user.full_name }}
                                                 </td>
 
                                                 <td>
-                                                    {% if profile.subject_links %}
-                                                        {% for link in profile.subject_links %}
-                                                            <span class="badge text-bg-primary me-1 mb-1">
-                                                                {{ link.subject.name }}
-                                                            </span>
-                                                        {% endfor %}
-                                                    {% else %}
-                                                        <span class="text-secondary">
-                                                            No subjects
+                                                    {% if session.status == "pending" %}
+                                                        <span class="badge text-bg-warning">
+                                                            Pending
                                                         </span>
-                                                    {% endif %}
-                                                </td>
-
-                                                <td>
-                                                    {% if profile.availability_blocks %}
-                                                        {% for block in profile.availability_blocks[:3] %}
-                                                            <div class="small text-secondary">
-                                                                {% if block.weekday == 0 %}
-                                                                    Mon
-                                                                {% elif block.weekday == 1 %}
-                                                                    Tue
-                                                                {% elif block.weekday == 2 %}
-                                                                    Wed
-                                                                {% elif block.weekday == 3 %}
-                                                                    Thu
-                                                                {% elif block.weekday == 4 %}
-                                                                    Fri
-                                                                {% elif block.weekday == 5 %}
-                                                                    Sat
-                                                                {% elif block.weekday == 6 %}
-                                                                    Sun
-                                                                {% endif %}
-
-                                                                {{ block.start_time.strftime("%I:%M %p") }}
-                                                                –
-                                                                {{ block.end_time.strftime("%I:%M %p") }}
-                                                            </div>
-                                                        {% endfor %}
-
-                                                        {% if profile.availability_blocks|length > 3 %}
-                                                            <div class="small text-secondary">
-                                                                + {{ profile.availability_blocks|length - 3 }} more
-                                                            </div>
-                                                        {% endif %}
-                                                    {% else %}
-                                                        <span class="text-secondary">
-                                                            No availability
-                                                        </span>
-                                                    {% endif %}
-                                                </td>
-
-                                                <td class="text-end">
-                                                    {% if tutoring_request.assigned_tutor_profile_id == profile.id %}
+                                                    {% elif session.status == "scheduled" %}
                                                         <span class="badge text-bg-success">
-                                                            Assigned
+                                                            Scheduled
+                                                        </span>
+                                                    {% elif session.status == "completed" %}
+                                                        <span class="badge text-bg-primary">
+                                                            Completed
+                                                        </span>
+                                                    {% elif session.status == "cancelled" %}
+                                                        <span class="badge text-bg-danger">
+                                                            Cancelled
+                                                        </span>
+                                                    {% elif session.status == "no_show" %}
+                                                        <span class="badge text-bg-warning">
+                                                            No Show
+                                                        </span>
+                                                    {% elif session.status == "calendar_error" %}
+                                                        <span class="badge text-bg-secondary">
+                                                            Calendar Error
                                                         </span>
                                                     {% else %}
-                                                        <form
-                                                            method="POST"
-                                                            action="{{ url_for('admin.assign_tutor_to_request', request_id=tutoring_request.id, tutor_profile_id=profile.id) }}"
-                                                            onsubmit="return confirm('Assign this tutor to the request?');"
-                                                        >
-                                                            <input
-                                                                type="hidden"
-                                                                name="csrf_token"
-                                                                value="{{ csrf_token() }}"
-                                                            >
+                                                        <span class="badge text-bg-secondary">
+                                                            {{ session.status|capitalize }}
+                                                        </span>
+                                                    {% endif %}
+                                                </td>
 
-                                                            <button
-                                                                type="submit"
-                                                                class="btn btn-primary btn-sm"
-                                                            >
-                                                                Assign
-                                                            </button>
-                                                        </form>
+                                                <td>
+                                                    {% if session.meeting_url %}
+                                                        <a
+                                                            href="{{ session.meeting_url }}"
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                        >
+                                                            Open meeting
+                                                        </a>
+                                                    {% else %}
+                                                        <span class="text-secondary">
+                                                            No link yet
+                                                        </span>
                                                     {% endif %}
                                                 </td>
                                             </tr>
@@ -293,13 +246,181 @@
                                 </table>
                             </div>
                         {% else %}
+                            <p class="text-secondary mb-0">
+                                No sessions have been created from this request yet.
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
+                            Matching Tutors
+                        </h2>
+
+                        <p class="text-secondary">
+                            Approved tutors who teach {{ tutoring_request.subject.name }},
+                            support this student’s grade level, and have matching availability.
+                        </p>
+
+                        {% if matching_tutors %}
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Tutor</th>
+                    <th>Score</th>
+                    <th>Grade Range</th>
+                    <th>Subjects</th>
+                    <th>Availability</th>
+                    <th>Why matched</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for match in matching_tutors %}
+                    {% set profile = match.profile %}
+
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">
+                                {{ profile.user.full_name }}
+                            </div>
+
+                            <div class="small text-secondary">
+                                {{ profile.user.email }}
+                            </div>
+
+                            {% if profile.bio %}
+                                <div class="small text-secondary mt-1">
+                                    {{ profile.bio[:100] }}
+                                    {% if profile.bio|length > 100 %}
+                                        ...
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="badge text-bg-success">
+                                {{ match.score }}
+                            </span>
+
+                            <div class="small text-secondary mt-1">
+                                {{ match.active_session_count }}
+                                active session{% if match.active_session_count != 1 %}s{% endif %}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ profile.minimum_grade or "Not set" }}
+                            –
+                            {{ profile.maximum_grade or "Not set" }}
+                        </td>
+
+                        <td>
+                            {% if profile.subject_links %}
+                                {% for link in profile.subject_links %}
+                                    <span class="badge text-bg-primary me-1 mb-1">
+                                        {{ link.subject.name }}
+                                    </span>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-secondary">
+                                    No subjects
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if profile.availability_blocks %}
+                                {% for block in profile.availability_blocks[:3] %}
+                                    <div class="small text-secondary">
+                                        {% if block.weekday == 0 %}
+                                            Mon
+                                        {% elif block.weekday == 1 %}
+                                            Tue
+                                        {% elif block.weekday == 2 %}
+                                            Wed
+                                        {% elif block.weekday == 3 %}
+                                            Thu
+                                        {% elif block.weekday == 4 %}
+                                            Fri
+                                        {% elif block.weekday == 5 %}
+                                            Sat
+                                        {% elif block.weekday == 6 %}
+                                            Sun
+                                        {% endif %}
+
+                                        {{ block.start_time.strftime("%I:%M %p") }}
+                                        –
+                                        {{ block.end_time.strftime("%I:%M %p") }}
+                                    </div>
+                                {% endfor %}
+
+                                {% if profile.availability_blocks|length > 3 %}
+                                    <div class="small text-secondary">
+                                        + {{ profile.availability_blocks|length - 3 }} more
+                                    </div>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-secondary">
+                                    No availability
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% for reason in match.reasons %}
+                                <div class="small">
+                                    ✓ {{ reason }}
+                                </div>
+                            {% endfor %}
+                        </td>
+
+                        <td class="text-end">
+                            {% if tutoring_request.assigned_tutor_profile_id == profile.id %}
+                                <span class="badge text-bg-success">
+                                    Assigned
+                                </span>
+                            {% else %}
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('admin.assign_tutor_to_request', request_id=tutoring_request.id, tutor_profile_id=profile.id) }}"
+                                    onsubmit="return confirm('Assign this tutor to the request?');"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-primary btn-sm"
+                                    >
+                                        Assign
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+                        {% else %}
                             <div class="text-center py-4">
                                 <h3 class="h6">
                                     No matching tutors yet
                                 </h3>
 
                                 <p class="text-secondary mb-0">
-                                    Approve tutors and make sure they have selected this subject.
+                                    Check that tutors are approved, active, accepting students,
+                                    teaching this subject, supporting this grade level, and available
+                                    during the requested time.
                                 </p>
                             </div>
                         {% endif %}
@@ -375,6 +496,116 @@
                 <div class="card border-0 shadow-sm mt-4">
                     <div class="card-body p-4">
                         <h2 class="h5">
+                            Create Session
+                        </h2>
+
+                        {% if tutoring_request.assigned_tutor_profile %}
+                            <p class="text-secondary">
+                                Confirm the final lesson time and create a scheduled session.
+                            </p>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('admin.create_session_from_request', request_id=tutoring_request.id) }}"
+                                novalidate
+                            >
+                                {{ session_form.hidden_tag() }}
+
+                                <div class="mb-3">
+                                    {{ session_form.start_date.label(class="form-label") }}
+
+                                    {{ session_form.start_date(
+                                        class="form-control"
+                                        + (" is-invalid" if session_form.start_date.errors else "")
+                                    ) }}
+
+                                    {% for error in session_form.start_date.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="mb-3">
+                                    {{ session_form.start_time.label(class="form-label") }}
+
+                                    {{ session_form.start_time(
+                                        class="form-control"
+                                        + (" is-invalid" if session_form.start_time.errors else "")
+                                    ) }}
+
+                                    {% for error in session_form.start_time.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="mb-3">
+                                    {{ session_form.end_date.label(class="form-label") }}
+
+                                    {{ session_form.end_date(
+                                        class="form-control"
+                                        + (" is-invalid" if session_form.end_date.errors else "")
+                                    ) }}
+
+                                    {% for error in session_form.end_date.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="mb-3">
+                                    {{ session_form.end_time.label(class="form-label") }}
+
+                                    {{ session_form.end_time(
+                                        class="form-control"
+                                        + (" is-invalid" if session_form.end_time.errors else "")
+                                    ) }}
+
+                                    {% for error in session_form.end_time.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="mb-3">
+                                    {{ session_form.meeting_url.label(class="form-label") }}
+
+                                    {{ session_form.meeting_url(
+                                        class="form-control"
+                                        + (" is-invalid" if session_form.meeting_url.errors else ""),
+                                        placeholder="Optional Google Meet or Zoom link"
+                                    ) }}
+
+                                    {% for error in session_form.meeting_url.errors %}
+                                        <div class="invalid-feedback">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-primary w-100"
+                                    onclick="return confirm('Create this tutoring session?');"
+                                >
+                                    Create Session
+                                </button>
+                            </form>
+                        {% else %}
+                            <p class="text-secondary mb-0">
+                                Assign a tutor before creating a session.
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
                             Quick Links
                         </h2>
 
@@ -404,7 +635,9 @@
                 </div>
 
                 <div class="alert alert-info mt-4">
-                    Assigning a tutor marks this request as matched. Confirmed session scheduling and Google Meet creation will come later.
+                    Assigning a tutor marks the request as matched.
+                    Creating a session marks the request as scheduled.
+                    Google Calendar and Google Meet sync will be added later.
                 </div>
             </div>
         </div>

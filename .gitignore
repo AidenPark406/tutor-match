@@ -21,6 +21,7 @@ instance/
 .env.*
 !.env.example
 credentials.json
+credentials1.json
 token.json
 
 # IDE files

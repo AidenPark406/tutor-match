@@ -207,6 +207,11 @@ class Student(db.Model):
         cascade="all, delete-orphan",
     )
 
+    sessions = db.relationship(
+        "TutoringSession",
+        back_populates="student",
+    )
+
     @property
     def full_name(self) -> str:
         return f"{self.first_name} {self.last_name}"
@@ -342,6 +347,11 @@ class Subject(db.Model):
         back_populates="subject",
     )
 
+    sessions = db.relationship(
+        "TutoringSession",
+        back_populates="subject",
+    )
+
     def __repr__(self) -> str:
         return f"<Subject id={self.id} name={self.name!r}>"
 
@@ -431,6 +441,11 @@ class TutorProfile(db.Model):
         cascade="all, delete-orphan",
     )
 
+    sessions = db.relationship(
+        "TutoringSession",
+        back_populates="tutor_profile",
+    )
+
     def __repr__(self) -> str:
         return (
             f"<TutorProfile id={self.id} "
@@ -490,6 +505,7 @@ class TutorSubject(db.Model):
             f"tutor_profile_id={self.tutor_profile_id} "
             f"subject_id={self.subject_id}>"
         )
+
 
 
 class TutorAvailability(db.Model):
@@ -701,6 +717,11 @@ class TutoringRequest(db.Model):
         "TutorProfile",
     )
 
+    sessions = db.relationship(
+        "TutoringSession",
+        back_populates="tutoring_request",
+    )
+
     def __repr__(self) -> str:
         return (
             f"<TutoringRequest id={self.id} "
@@ -708,3 +729,118 @@ class TutoringRequest(db.Model):
             f"subject_id={self.subject_id} "
             f"status={self.status!r}>"
         )
+
+
+class TutoringSession(db.Model):
+    """A confirmed tutoring session scheduled from a tutoring request."""
+
+    __tablename__ = "tutoring_sessions"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+    )
+
+    student_id = db.Column(
+        db.Integer,
+        db.ForeignKey("students.id"),
+        nullable=False,
+    )
+
+    tutor_profile_id = db.Column(
+        db.Integer,
+        db.ForeignKey("tutor_profiles.id"),
+        nullable=False,
+    )
+
+    subject_id = db.Column(
+        db.Integer,
+        db.ForeignKey("subjects.id"),
+        nullable=False,
+    )
+
+    request_id = db.Column(
+        db.Integer,
+        db.ForeignKey("tutoring_requests.id"),
+        nullable=True,
+    )
+
+    start_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+    )
+
+    end_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+    )
+
+    status = db.Column(
+        db.String(30),
+        nullable=False,
+        default="scheduled",
+    )
+
+    meeting_url = db.Column(
+        db.String(500),
+        nullable=True,
+    )
+
+    google_event_id = db.Column(
+        db.String(255),
+        nullable=True,
+    )
+
+    calendar_sync_status = db.Column(
+        db.String(30),
+        nullable=False,
+        default="not_synced",
+    )
+
+    calendar_sync_error = db.Column(
+        db.Text,
+        nullable=True,
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+    )
+
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+    )
+
+    student = db.relationship(
+        "Student",
+        back_populates="sessions",
+    )
+
+    tutor_profile = db.relationship(
+        "TutorProfile",
+        back_populates="sessions",
+    )
+
+    subject = db.relationship(
+        "Subject",
+        back_populates="sessions",
+    )
+
+    tutoring_request = db.relationship(
+        "TutoringRequest",
+        back_populates="sessions",
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"<TutoringSession id={self.id} "
+            f"student_id={self.student_id} "
+            f"tutor_profile_id={self.tutor_profile_id} "
+            f"start_at={self.start_at}>"
+        )
+
+    

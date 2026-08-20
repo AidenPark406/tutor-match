@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Upcoming Sessions | TutorConnect
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-body-tertiary min-vh-100">
+    <div class="container">
+        <div class="mb-4 d-flex flex-column flex-md-row justify-content-between gap-3">
+            <div>
+                <h1 class="fw-bold mb-1">
+                    Upcoming Sessions
+                </h1>
+
+                <p class="text-secondary mb-0">
+                    View scheduled tutoring sessions for your students.
+                </p>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a
+                    href="{{ url_for('parent.tutoring_requests') }}"
+                    class="btn btn-outline-primary"
+                >
+                    My Requests
+                </a>
+
+                <a
+                    href="{{ url_for('parent.dashboard') }}"
+                    class="btn btn-outline-secondary"
+                >
+                    Dashboard
+                </a>
+            </div>
+        </div>
+
+        {% if sessions %}
+            <div class="row g-4">
+                {% for session in sessions %}
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-3">
+                                    <div>
+                                        <h2 class="h5 mb-1">
+                                            {{ session.subject.name }}
+                                        </h2>
+
+                                        <p class="text-secondary mb-0">
+                                            {{ session.student.full_name }}
+                                        </p>
+                                    </div>
+
+                                    {% if session.status == "pending" %}
+                                        <span class="badge text-bg-warning">
+                                            Pending
+                                        </span>
+                                    {% elif session.status == "scheduled" %}
+                                        <span class="badge text-bg-success">
+                                            Scheduled
+                                        </span>
+                                    {% elif session.status == "completed" %}
+                                        <span class="badge text-bg-primary">
+                                            Completed
+                                        </span>
+                                    {% elif session.status == "cancelled" %}
+                                        <span class="badge text-bg-danger">
+                                            Cancelled
+                                        </span>
+                                    {% elif session.status == "no_show" %}
+                                        <span class="badge text-bg-warning">
+                                            No Show
+                                        </span>
+                                    {% elif session.status == "calendar_error" %}
+                                        <span class="badge text-bg-secondary">
+                                            Calendar Error
+                                        </span>
+                                    {% else %}
+                                        <span class="badge text-bg-secondary">
+                                            {{ session.status|capitalize }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <dl class="row mb-0">
+                                    <dt class="col-sm-4">
+                                        Date
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        {{ session.start_at.strftime("%Y-%m-%d") }}
+                                    </dd>
+
+                                    <dt class="col-sm-4">
+                                        Time
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        {{ session.start_at.strftime("%I:%M %p") }}
+                                        –
+                                        {{ session.end_at.strftime("%I:%M %p") }}
+                                    </dd>
+
+                                    <dt class="col-sm-4">
+                                        Tutor
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        {{ session.tutor_profile.user.full_name }}
+                                    </dd>
+
+                                    <dt class="col-sm-4">
+                                        Subject
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        {{ session.subject.name }}
+                                    </dd>
+
+                                    <dt class="col-sm-4">
+                                        Meeting
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        {% if session.meeting_url %}
+                                            <a
+                                                href="{{ session.meeting_url }}"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="btn btn-primary btn-sm"
+                                            >
+                                                Join Meeting
+                                            </a>
+                                        {% else %}
+                                            <span class="text-secondary">
+                                                Meeting link not available yet.
+                                            </span>
+                                        {% endif %}
+                                    </dd>
+                                </dl>
+
+                                {% if session.tutoring_request %}
+                                    <hr>
+
+                                    <p class="small text-secondary mb-0">
+                                        Created from request #{{ session.tutoring_request.id }}.
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5 text-center">
+                    <h2 class="h4">
+                        No upcoming sessions
+                    </h2>
+
+                    <p class="text-secondary">
+                        Scheduled tutoring sessions will appear here after an admin confirms them.
+                    </p>
+
+                    <a
+                        href="{{ url_for('parent.new_tutoring_request') }}"
+                        class="btn btn-primary"
+                    >
+                        New Tutoring Request
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

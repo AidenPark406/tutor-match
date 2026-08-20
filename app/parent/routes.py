@@ -9,6 +9,7 @@ from app.models import (
     StudentGuardian,
     Subject,
     TutoringRequest,
+    TutoringSession,
 )
 from app.parent.forms import StudentForm, TutoringRequestForm
 from app.utils import role_required
@@ -335,4 +336,34 @@ def tutoring_request_detail(request_id: int):
     return render_template(
         "parent/tutoring_request_detail.html",
         tutoring_request=tutoring_request,
+    )
+
+@parent_bp.get("/sessions")
+@role_required("parent")
+def sessions():
+    student_links = (
+        StudentGuardian.query
+        .filter_by(guardian_user_id=current_user.id)
+        .all()
+    )
+
+    student_ids = [
+        link.student_id
+        for link in student_links
+    ]
+
+    upcoming_sessions = (
+        TutoringSession.query
+        .filter(TutoringSession.student_id.in_(student_ids))
+        .filter(TutoringSession.status == "scheduled")
+        .filter(TutoringSession.start_at >= datetime.now())
+        .order_by(TutoringSession.start_at)
+        .all()
+        if student_ids
+        else []
+    )
+
+    return render_template(
+        "parent/sessions.html",
+        sessions=upcoming_sessions,
     )

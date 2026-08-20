@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Google Calendar Connection | TutorConnect
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-body-tertiary min-vh-100">
+    <div class="container">
+        <div class="mb-4 d-flex flex-column flex-md-row justify-content-between gap-3">
+            <div>
+                <h1 class="fw-bold mb-1">
+                    Google Calendar Connection
+                </h1>
+
+                <p class="text-secondary mb-0">
+                    Connect the Google account that should own TutorConnect calendar events.
+                </p>
+            </div>
+
+            <a
+                href="{{ url_for('admin.dashboard') }}"
+                class="btn btn-outline-secondary"
+            >
+                Dashboard
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <h2 class="h5">
+                    Connection Status
+                </h2>
+
+                <dl class="row">
+                    <dt class="col-sm-4">
+                        Connected
+                    </dt>
+                    <dd class="col-sm-8">
+                        {% if status.connected %}
+                            <span class="badge text-bg-success">
+                                Yes
+                            </span>
+                        {% else %}
+                            <span class="badge text-bg-secondary">
+                                No
+                            </span>
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-4">
+                        Token valid
+                    </dt>
+                    <dd class="col-sm-8">
+                        {% if status.valid %}
+                            Yes
+                        {% else %}
+                            No
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-4">
+                        Token expired
+                    </dt>
+                    <dd class="col-sm-8">
+                        {% if status.expired == none %}
+                            Not connected
+                        {% elif status.expired %}
+                            Yes
+                        {% else %}
+                            No
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-4">
+                        Refresh token
+                    </dt>
+                    <dd class="col-sm-8">
+                        {% if status.has_refresh_token %}
+                            Available
+                        {% else %}
+                            Missing
+                        {% endif %}
+                    </dd>
+                </dl>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <a
+                        href="{{ url_for('admin.google_connect') }}"
+                        class="btn btn-primary"
+                    >
+                        Connect / Reauthorize Google
+                    </a>
+
+                    {% if status.connected %}
+                        <form
+                            method="POST"
+                            action="{{ url_for('admin.google_disconnect') }}"
+                            onsubmit="return confirm('Remove the saved Google token from this app?');"
+                        >
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="{{ csrf_token() }}"
+                            >
+
+                            <button
+                                type="submit"
+                                class="btn btn-outline-danger"
+                            >
+                                Disconnect
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-info mt-4">
+            For local development, you can connect your personal Google account.
+            Later, reconnect using the official organization or Google Workspace account.
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,635 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Session Details | TutorConnect
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-body-tertiary min-vh-100">
+    <div class="container">
+        <div class="mb-4">
+            <a
+                href="{{ url_for('admin.sessions') }}"
+                class="btn btn-outline-secondary btn-sm"
+            >
+                ← Back to Sessions
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+                            <div>
+                                <h1 class="fw-bold mb-1">
+                                    Session #{{ session.id }}
+                                </h1>
+
+                                <p class="text-secondary mb-0">
+                                    {{ session.subject.name }} with {{ session.student.full_name }}
+                                </p>
+                            </div>
+
+                            {% if session.status == "pending" %}
+                                <span class="badge text-bg-warning">
+                                    Pending
+                                </span>
+                            {% elif session.status == "scheduled" %}
+                                <span class="badge text-bg-success">
+                                    Scheduled
+                                </span>
+                            {% elif session.status == "completed" %}
+                                <span class="badge text-bg-primary">
+                                    Completed
+                                </span>
+                            {% elif session.status == "cancelled" %}
+                                <span class="badge text-bg-danger">
+                                    Cancelled
+                                </span>
+                            {% elif session.status == "no_show" %}
+                                <span class="badge text-bg-warning">
+                                    No Show
+                                </span>
+                            {% elif session.status == "calendar_error" %}
+                                <span class="badge text-bg-secondary">
+                                    Calendar Error
+                                </span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">
+                                    {{ session.status|capitalize }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <h2 class="h5">
+                            Session Information
+                        </h2>
+
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">
+                                Student
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ session.student.full_name }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Tutor
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ session.tutor_profile.user.full_name }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Subject
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ session.subject.name }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Start
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ session.start_at.strftime("%Y-%m-%d %I:%M %p") }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                End
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ session.end_at.strftime("%Y-%m-%d %I:%M %p") }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Status
+                            </dt>
+                            <dd class="col-sm-8">
+                                {% if session.status == "pending" %}
+                                    Pending
+                                {% elif session.status == "scheduled" %}
+                                    Scheduled
+                                {% elif session.status == "completed" %}
+                                    Completed
+                                {% elif session.status == "cancelled" %}
+                                    Cancelled
+                                {% elif session.status == "no_show" %}
+                                    No Show
+                                {% elif session.status == "calendar_error" %}
+                                    Calendar Error
+                                {% else %}
+                                    {{ session.status|capitalize }}
+                                {% endif %}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Meeting URL
+                            </dt>
+                            <dd class="col-sm-8">
+                                {% if session.meeting_url %}
+                                    <a
+                                        href="{{ session.meeting_url }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        {{ session.meeting_url }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-secondary">
+                                        No meeting link yet.
+                                    </span>
+                                {% endif %}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Google Event ID
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ session.google_event_id or "Not synced" }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Calendar Sync
+                            </dt>
+                            <dd class="col-sm-8">
+                                {% if session.calendar_sync_status == "not_synced" %}
+                                    Not synced
+                                {% elif session.calendar_sync_status == "synced" %}
+                                    Synced
+                                {% elif session.calendar_sync_status == "failed" %}
+                                    Failed
+                                {% else %}
+                                    {{ session.calendar_sync_status }}
+                                {% endif %}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Created
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ session.created_at.strftime("%Y-%m-%d %I:%M %p") if session.created_at else "Unknown" }}
+                            </dd>
+
+                            <dt class="col-sm-4">
+                                Updated
+                            </dt>
+                            <dd class="col-sm-8">
+                                {{ session.updated_at.strftime("%Y-%m-%d %I:%M %p") if session.updated_at else "Unknown" }}
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+
+                {% if session.tutoring_request %}
+                    <div class="card border-0 shadow-sm mt-4">
+                        <div class="card-body p-4">
+                            <h2 class="h5">
+                                Related Request
+                            </h2>
+
+                            <p class="text-secondary">
+                                This session was created from request #{{ session.tutoring_request.id }}.
+                            </p>
+
+                            <dl class="row mb-3">
+                                <dt class="col-sm-4">
+                                    Request status
+                                </dt>
+                                <dd class="col-sm-8">
+                                    {{ session.tutoring_request.status|capitalize }}
+                                </dd>
+
+                                <dt class="col-sm-4">
+                                    Original preferred start
+                                </dt>
+                                <dd class="col-sm-8">
+                                    {{ session.tutoring_request.preferred_start.strftime("%Y-%m-%d %I:%M %p") }}
+                                </dd>
+
+                                <dt class="col-sm-4">
+                                    Original preferred end
+                                </dt>
+                                <dd class="col-sm-8">
+                                    {{ session.tutoring_request.preferred_end.strftime("%Y-%m-%d %I:%M %p") }}
+                                </dd>
+
+                                <dt class="col-sm-4">
+                                    Request notes
+                                </dt>
+                                <dd class="col-sm-8">
+                                    {% if session.tutoring_request.notes %}
+                                        {{ session.tutoring_request.notes }}
+                                    {% else %}
+                                        <span class="text-secondary">
+                                            No notes provided.
+                                        </span>
+                                    {% endif %}
+                                </dd>
+                            </dl>
+
+                            <a
+                                href="{{ url_for('admin.request_detail', request_id=session.tutoring_request.id) }}"
+                                class="btn btn-outline-primary btn-sm"
+                            >
+                                Open Request
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
+                            Parent / Guardian
+                        </h2>
+
+                        {% if guardian_links %}
+                            <ul class="list-group list-group-flush">
+                                {% for link in guardian_links %}
+                                    <li class="list-group-item px-0">
+                                        <div class="fw-semibold">
+                                            {{ link.guardian.full_name }}
+                                        </div>
+
+                                        <div class="small text-secondary">
+                                            {{ link.guardian.email }}
+                                        </div>
+
+                                        <div class="small text-secondary">
+                                            Relationship: {{ link.relationship or "Not provided" }}
+                                        </div>
+
+                                        {% if link.is_primary %}
+                                            <span class="badge text-bg-primary mt-2">
+                                                Primary
+                                            </span>
+                                        {% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-secondary mb-0">
+                                No guardian found.
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
+                            Reschedule Session
+                        </h2>
+
+                        <p class="text-secondary">
+                            Change the lesson time. If this session is synced, Google Calendar will be updated too.
+                        </p>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('admin.reschedule_session', session_id=session.id) }}"
+                            novalidate
+                        >
+                            {{ reschedule_form.hidden_tag() }}
+
+                            <div class="mb-3">
+                                {{ reschedule_form.start_date.label(class="form-label") }}
+
+                                {{ reschedule_form.start_date(
+                                    class="form-control"
+                                    + (" is-invalid" if reschedule_form.start_date.errors else "")
+                                ) }}
+
+                                {% for error in reschedule_form.start_date.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ reschedule_form.start_time.label(class="form-label") }}
+
+                                {{ reschedule_form.start_time(
+                                    class="form-control"
+                                    + (" is-invalid" if reschedule_form.start_time.errors else "")
+                                ) }}
+
+                                {% for error in reschedule_form.start_time.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ reschedule_form.end_date.label(class="form-label") }}
+
+                                {{ reschedule_form.end_date(
+                                    class="form-control"
+                                    + (" is-invalid" if reschedule_form.end_date.errors else "")
+                                ) }}
+
+                                {% for error in reschedule_form.end_date.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ reschedule_form.end_time.label(class="form-label") }}
+
+                                {{ reschedule_form.end_time(
+                                    class="form-control"
+                                    + (" is-invalid" if reschedule_form.end_time.errors else "")
+                                ) }}
+
+                                {% for error in reschedule_form.end_time.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary w-100"
+                                onclick="return confirm('Reschedule this session and update Google Calendar?');"
+                            >
+                                Reschedule
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
+                            Session Status
+                        </h2>
+
+                        <p class="text-secondary">
+                            Current status:
+                            <strong>
+                                {% if session.status == "pending" %}
+                                    Pending
+                                {% elif session.status == "scheduled" %}
+                                    Scheduled
+                                {% elif session.status == "completed" %}
+                                    Completed
+                                {% elif session.status == "cancelled" %}
+                                    Cancelled
+                                {% elif session.status == "no_show" %}
+                                    No Show
+                                {% elif session.status == "calendar_error" %}
+                                    Calendar Error
+                                {% else %}
+                                    {{ session.status|capitalize }}
+                                {% endif %}
+                            </strong>
+                        </p>
+
+                        <div class="d-grid gap-2">
+                            <form
+                                method="POST"
+                                action="{{ url_for('admin.update_session_status', session_id=session.id, status='scheduled') }}"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-outline-success w-100"
+                                    {% if session.status == "scheduled" %}disabled{% endif %}
+                                >
+                                    Mark Scheduled
+                                </button>
+                            </form>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('admin.update_session_status', session_id=session.id, status='completed') }}"
+                                onsubmit="return confirm('Mark this session as completed?');"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-outline-primary w-100"
+                                    {% if session.status == "completed" %}disabled{% endif %}
+                                >
+                                    Mark Completed
+                                </button>
+                            </form>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('admin.update_session_status', session_id=session.id, status='cancelled') }}"
+                                onsubmit="return confirm('Cancel this session and send Google Calendar cancellation notices?');"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-outline-danger w-100"
+                                    {% if session.status == "cancelled" %}disabled{% endif %}
+                                >
+                                    Mark Cancelled
+                                </button>
+                            </form>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('admin.update_session_status', session_id=session.id, status='no_show') }}"
+                                onsubmit="return confirm('Mark this session as no-show?');"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-outline-warning w-100"
+                                    {% if session.status == "no_show" %}disabled{% endif %}
+                                >
+                                    Mark No Show
+                                </button>
+                            </form>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('admin.update_session_status', session_id=session.id, status='calendar_error') }}"
+                                onsubmit="return confirm('Mark this session as having a calendar error?');"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-outline-secondary w-100"
+                                    {% if session.status == "calendar_error" %}disabled{% endif %}
+                                >
+                                    Mark Calendar Error
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
+                            Google Calendar
+                        </h2>
+
+                        <dl class="row mb-0">
+                            <dt class="col-sm-5">
+                                Sync
+                            </dt>
+                            <dd class="col-sm-7">
+                                {% if session.calendar_sync_status == "synced" %}
+                                    <span class="badge text-bg-success">
+                                        Synced
+                                    </span>
+                                {% elif session.calendar_sync_status == "failed" %}
+                                    <span class="badge text-bg-danger">
+                                        Failed
+                                    </span>
+                                {% elif session.calendar_sync_status == "not_synced" %}
+                                    <span class="badge text-bg-secondary">
+                                        Not synced
+                                    </span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">
+                                        {{ session.calendar_sync_status }}
+                                    </span>
+                                {% endif %}
+                            </dd>
+
+                            <dt class="col-sm-5">
+                                Event ID
+                            </dt>
+                            <dd class="col-sm-7">
+                                {% if session.google_event_id %}
+                                    <span class="small text-break">
+                                        {{ session.google_event_id }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-secondary">
+                                        None
+                                    </span>
+                                {% endif %}
+                            </dd>
+
+                            <dt class="col-sm-5">
+                                Meet
+                            </dt>
+                            <dd class="col-sm-7">
+                                {% if session.meeting_url %}
+                                    <a
+                                        href="{{ session.meeting_url }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Open
+                                    </a>
+                                {% else %}
+                                    <span class="text-secondary">
+                                        None
+                                    </span>
+                                {% endif %}
+                            </dd>
+                        </dl>
+
+                        {% if session.calendar_sync_error %}
+                            <hr>
+
+                            <h3 class="h6">
+                                Last sync error
+                            </h3>
+
+                            <pre class="small bg-light border rounded p-2 text-wrap">{{ session.calendar_sync_error }}</pre>
+                        {% endif %}
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('admin.retry_google_sync', session_id=session.id) }}"
+                            class="mt-3"
+                            onsubmit="return confirm('Retry Google Calendar sync for this session?');"
+                        >
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="{{ csrf_token() }}"
+                            >
+
+                            <button
+                                type="submit"
+                                class="btn btn-outline-primary w-100"
+                            >
+                                Retry Google Sync
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5">
+                            Quick Links
+                        </h2>
+
+                        <div class="d-grid gap-2">
+                            <a
+                                href="{{ url_for('admin.sessions') }}"
+                                class="btn btn-outline-primary"
+                            >
+                                Sessions
+                            </a>
+
+                            <a
+                                href="{{ url_for('admin.requests') }}"
+                                class="btn btn-outline-secondary"
+                            >
+                                Request Queue
+                            </a>
+
+                            <a
+                                href="{{ url_for('admin.users') }}"
+                                class="btn btn-outline-secondary"
+                            >
+                                Users
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-4">
+                    Retry Google Sync will update an existing Google event when a Google Event ID exists.
+                    If no Google Event ID exists, it will create one. This prevents duplicate events for already-synced sessions.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

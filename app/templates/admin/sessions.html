@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Sessions | TutorConnect
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-body-tertiary min-vh-100">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <h1 class="fw-bold mb-1">
+                    Sessions
+                </h1>
+
+                <p class="text-secondary mb-0">
+                    View and filter all scheduled tutoring sessions.
+                </p>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a
+                    href="{{ url_for('admin.requests') }}"
+                    class="btn btn-outline-primary"
+                >
+                    Request Queue
+                </a>
+
+                <a
+                    href="{{ url_for('admin.dashboard') }}"
+                    class="btn btn-outline-secondary"
+                >
+                    Dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <form method="GET" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label" for="status">
+                            Status
+                        </label>
+
+                        <select
+                            class="form-select"
+                            id="status"
+                            name="status"
+                        >
+                            <option value="all" {% if status_filter == "all" %}selected{% endif %}>
+                                All sessions
+                            </option>
+
+                            <option value="upcoming" {% if status_filter == "upcoming" %}selected{% endif %}>
+                                Upcoming
+                            </option>
+
+                            <option value="past" {% if status_filter == "past" %}selected{% endif %}>
+                                Past
+                            </option>
+
+                            <option value="scheduled" {% if status_filter == "scheduled" %}selected{% endif %}>
+                                Scheduled
+                            </option>
+
+                            <option value="completed" {% if status_filter == "completed" %}selected{% endif %}>
+                                Completed
+                            </option>
+
+                            <option value="cancelled" {% if status_filter == "cancelled" %}selected{% endif %}>
+                                Cancelled
+                            </option>
+
+                            <option value="no_show" {% if status_filter == "no_show" %}selected{% endif %}>
+                                No Show
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label" for="tutor_id">
+                            Tutor
+                        </label>
+
+                        <select
+                            class="form-select"
+                            id="tutor_id"
+                            name="tutor_id"
+                        >
+                            <option value="">
+                                All tutors
+                            </option>
+
+                            {% for tutor in tutors %}
+                                <option
+                                    value="{{ tutor.id }}"
+                                    {% if tutor_filter == tutor.id %}selected{% endif %}
+                                >
+                                    {{ tutor.user.full_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label" for="student_id">
+                            Student
+                        </label>
+
+                        <select
+                            class="form-select"
+                            id="student_id"
+                            name="student_id"
+                        >
+                            <option value="">
+                                All students
+                            </option>
+
+                            {% for student in students %}
+                                <option
+                                    value="{{ student.id }}"
+                                    {% if student_filter == student.id %}selected{% endif %}
+                                >
+                                    {{ student.full_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label" for="date">
+                            Date
+                        </label>
+
+                        <input
+                            type="date"
+                            class="form-control"
+                            id="date"
+                            name="date"
+                            value="{{ date_filter }}"
+                        >
+                    </div>
+
+                    <div class="col-12 d-flex gap-2">
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                        >
+                            Filter
+                        </button>
+
+                        <a
+                            href="{{ url_for('admin.sessions') }}"
+                            class="btn btn-outline-secondary"
+                        >
+                            Reset
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0">
+                        Session List
+                    </h2>
+
+                    <span class="text-secondary small">
+                        {{ sessions|length }} session{% if sessions|length != 1 %}s{% endif %}
+                    </span>
+                </div>
+
+                {% if sessions %}
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date / Time</th>
+                                    <th>Student</th>
+                                    <th>Tutor</th>
+                                    <th>Subject</th>
+                                    <th>Status</th>
+                                    <th>Meeting</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for session in sessions %}
+                                    <tr>
+                                        <td>
+                                            #{{ session.id }}
+                                        </td>
+
+                                        <td>
+                                            <div>
+                                                {{ session.start_at.strftime("%Y-%m-%d %I:%M %p") }}
+                                            </div>
+
+                                            <div class="small text-secondary">
+                                                to {{ session.end_at.strftime("%I:%M %p") }}
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            {{ session.student.full_name }}
+                                        </td>
+
+                                        <td>
+                                            {{ session.tutor_profile.user.full_name }}
+                                        </td>
+
+                                        <td>
+                                            {{ session.subject.name }}
+                                        </td>
+
+                                        <td>
+                                            {% if session.status == "pending" %}
+                                                <span class="badge text-bg-warning">
+                                                    Pending
+                                                </span>
+                                            {% elif session.status == "scheduled" %}
+                                                <span class="badge text-bg-success">
+                                                    Scheduled
+                                                </span>
+                                            {% elif session.status == "completed" %}
+                                                <span class="badge text-bg-primary">
+                                                    Completed
+                                                </span>
+                                            {% elif session.status == "cancelled" %}
+                                                <span class="badge text-bg-danger">
+                                                    Cancelled
+                                                </span>
+                                            {% elif session.status == "no_show" %}
+                                                <span class="badge text-bg-warning">
+                                                    No Show
+                                                </span>
+                                            {% elif session.status == "calendar_error" %}
+                                                <span class="badge text-bg-secondary">
+                                                    Calendar Error
+                                                </span>
+                                            {% else %}
+                                                <span class="badge text-bg-secondary">
+                                                    {{ session.status|capitalize }}
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {% if session.meeting_url %}
+                                                <a
+                                                    href="{{ session.meeting_url }}"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    Open
+                                                </a>
+                                            {% else %}
+                                                <span class="text-secondary">
+                                                    No link
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td class="text-end">
+                                            <a
+                                                href="{{ url_for('admin.session_detail', session_id=session.id) }}"
+                                                class="btn btn-outline-primary btn-sm"
+                                            >
+                                                View Details
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <h3 class="h5">
+                            No sessions found
+                        </h3>
+
+                        <p class="text-secondary mb-0">
+                            Sessions will appear here after an admin creates them from matched requests.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
